@@ -124,6 +124,18 @@
     background: var(--color-ivory);
     -webkit-tap-highlight-color: transparent;
     scroll-padding-top: calc(var(--safe-t) + 4px);
+    /* No visible scrollbar on the page or the menu: scrolling still works (wheel, touch, keys). */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  html::-webkit-scrollbar,
+  .menu-overlay::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  .menu-overlay {
+    scrollbar-width: none;
   }
 
   body {
@@ -517,6 +529,44 @@
     transform: translate3d(calc(var(--drift, 30px) * -0.6), 108vh, 0) rotate(320deg);
     opacity: 0;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Language switch: a soft crossfade of the whole page               */
+/* ------------------------------------------------------------------ */
+/* View Transitions API (Chrome, Edge, Safari 18+): slow the default crossfade a touch. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+::view-transition-old(root) {
+  animation-name: lang-out;
+}
+::view-transition-new(root) {
+  animation-name: lang-in;
+}
+@keyframes lang-out {
+  to {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+@keyframes lang-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+/* Fallback for browsers without View Transitions: fade the new text in.
+   Opacity only: a filter on <body> would re-anchor the fixed discs for a moment. */
+@keyframes lang-in-plain {
+  from {
+    opacity: 0;
+  }
+}
+html.lang-fade body {
+  animation: lang-in-plain 0.48s cubic-bezier(0.22, 0.8, 0.24, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

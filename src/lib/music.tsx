@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { wedding } from '../data/wedding';
 import { asset, fileExists } from './asset';
-import { KEYS, local } from './storage';
 
 /** Target loudness after the fade-in (0 to 1). */
 const TARGET_VOLUME = 0.4;
@@ -33,7 +32,6 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   const rafRef = useRef(0);
   const timerRef = useRef(0);
   const wantPlayingRef = useRef(false);
-  const resumeOnVisibleRef = useRef(false);
 
   // Check once that the track exists (a missing file must not break anything).
   useEffect(() => {
@@ -130,37 +128,26 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     fadeTo(0, FADE_OUT_MS, () => a.pause());
   }, [fadeTo]);
 
+  // Music is on by default every time the invitation is opened. The mute button only
+  // applies to the current visit; nothing is remembered across visits.
   const start = useCallback(() => {
-    if (local.get(KEYS.muted) === '1') return;
     play();
   }, [play]);
 
   const toggle = useCallback(() => {
-    if (wantPlayingRef.current) {
-      local.set(KEYS.muted, '1');
-      pause();
-    } else {
-      local.set(KEYS.muted, '0');
-      play();
-    }
+    if (wantPlayingRef.current) pause();
+    else play();
   }, [pause, play]);
 
-  // Pause while the tab is hidden; resume when the guest comes back.
+  // Keep playing while the guest is on another tab. If the browser itself paused us while
+  // hidden (some mobile browsers do), pick up again as soon as the tab is visible.
   useEffect(() => {
     const onVisibility = () => {
       const a = audioRef.current;
-      if (!a) return;
-      if (document.hidden) {
-        if (wantPlayingRef.current) {
-          resumeOnVisibleRef.current = true;
-          a.pause();
-        }
-      } else if (resumeOnVisibleRef.current) {
-        resumeOnVisibleRef.current = false;
+      if (!a || document.hidden) return;
+      if (wantPlayingRef.current && a.paused) {
         void ctxRef.current?.resume().catch(() => undefined);
-        void a.play().catch(() => {
-          wantPlayingRef.current = false;
-        });
+        void a.play().catch(() => undefined);
       }
     };
     document.addEventListener('visibilitychange', onVisibility);

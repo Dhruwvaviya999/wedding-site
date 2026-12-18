@@ -4,7 +4,7 @@ import type { Dict } from './types';
 export const en: Dict = {
   langName: 'English',
   meta: {
-    title: (couple) => `Shubh Vivah · ${couple}`,
+    title: (couple) => `${couple} · Wedding Invitation`,
     description: (couple, date, venue) => `With joy, we invite you to the wedding of ${couple}. ${date}, ${venue}.`,
   },
   common: {

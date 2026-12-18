@@ -146,17 +146,24 @@
     transform: scale(1.04);
   }
 }
-.veil[data-phase='cover'] {
+/* The paper and the mark are separate layers, so the mark can outlive the paper as it flies. */
+.veil[data-phase='cover'] .veil-bg {
   animation: veil-in var(--veil-in, 520ms) var(--ease-soft) both;
 }
-.veil[data-phase='reveal'] {
+.veil[data-phase='reveal'] .veil-bg {
   animation: veil-out var(--veil-out, 650ms) ease-in-out both;
 }
+/* Settles before the veil lifts, so the flight starts from a still mark. */
 .veil[data-phase='cover'] .veil-mark {
-  animation: veil-mark-in 700ms var(--ease-soft) 60ms both;
+  animation: veil-mark-in 500ms var(--ease-soft) 60ms both;
 }
-.veil[data-phase='reveal'] .veil-mark {
+/* No landing spot on the new page: the mark simply fades away. */
+.veil[data-phase='reveal']:not([data-fly]) .veil-mark {
   animation: veil-mark-out 420ms ease-in both;
+}
+/* Flying: the rings, rule and words melt away; only the monogram travels (Curtain.tsx). */
+.veil[data-fly] .veil-trim {
+  animation: veil-out 300ms ease-out both;
 }
 
 /* ------------------------------------------------------------------ */

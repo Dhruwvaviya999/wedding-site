@@ -9,6 +9,7 @@ import { scrollToSection } from '../../hooks/useScrollSpy';
 import { usePdfLink } from '../../hooks/usePdfLink';
 import { useI18n } from '../../i18n';
 import { asset } from '../../lib/asset';
+import { useVeilLanding } from '../Curtain';
 import { Hairline } from './common';
 
 const EASE = [0.22, 0.8, 0.24, 1] as const;
@@ -153,6 +154,7 @@ export function Hero() {
     img.onload = () => setArt(img.naturalWidth > 0);
     img.src = artSrc;
   }, [artSrc]);
+  const landing = useVeilLanding();
   const { bride, groom } = wedding.couple;
   const en = lang === 'en';
   const nameClass = en
@@ -181,7 +183,13 @@ export function Hero() {
 
         {/* top padding clears the notch and the floating language chip */}
         <div className="flex w-full flex-1 flex-col items-center justify-center pb-3 pt-[calc(var(--safe-t)+3.75rem)] sm:pt-[calc(var(--safe-t)+5rem)] lg:pt-[calc(var(--safe-t)+4rem)]">
-          <m.div {...rise(0.05)} aria-hidden="true">
+          {/* Coming from the card, the veil's monogram flies in and lands here instead of this one rising. */}
+          <m.div
+            {...(landing.arrived ? {} : rise(0.05))}
+            data-veil-target=""
+            style={landing.hidden ? { visibility: 'hidden' } : undefined}
+            aria-hidden="true"
+          >
             <Monogram
               first={bride.name.en[0] ?? 'P'}
               second={groom.name.en[0] ?? 'M'}

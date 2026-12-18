@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { GoldRule, Monogram } from '../assets/svg/botanicals';
@@ -9,18 +9,35 @@ type Phase = 'idle' | 'cover' | 'reveal';
 
 const COVER_MS = 520;
 const HOLD_MS = 120;
-const REVEAL_MS = 650;
+const REVEAL_MS = 800;
+/** How long to wait for a lazy page to paint its landing spot before lifting the veil anyway. */
+const TARGET_WAIT_MS = 2000;
+const EASE = 'cubic-bezier(0.22, 0.8, 0.24, 1)';
+
+/**
+ * Put this attribute on the element wrapping the page's own monogram (see useVeilLanding): the
+ * veil's monogram flies there as the veil lifts, and the page shows its own copy the moment it lands.
+ */
+const VEIL_TARGET = 'data-veil-target';
 
 const TransitionContext = createContext<(to: string) => void>(() => undefined);
+/** True while the veil is up (covering or lifting). */
+const VeilActiveContext = createContext(false);
+
+function findTarget(): SVGSVGElement | null {
+  return document.querySelector<SVGSVGElement>(`[${VEIL_TARGET}] svg`);
+}
 
 /**
  * Navigates behind an ivory veil: it fades in with the couple's monogram, the page changes
- * underneath, then it dissolves. Opacity and transform only.
+ * underneath, then the veil dissolves while its monogram flies to the new page's monogram
+ * (when the page has one). Opacity and transform only.
  */
 export function TransitionProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
   const [phase, setPhase] = useState<Phase>('idle');
+  const [target, setTarget] = useState<DOMRect | null>(null);
   const timers = useRef<number[]>([]);
   const busy = useRef(false);
 
@@ -28,6 +45,9 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
 
   const go = useCallback(
     (to: string) => {
+      const later = (fn: () => void, ms: number) => {
+        timers.current.push(window.setTimeout(fn, ms));
+      };
       if (reduce) {
         navigate(to);
         window.scrollTo(0, 0);
@@ -35,33 +55,43 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       }
       if (busy.current) return;
       busy.current = true;
+      setTarget(null);
       setPhase('cover');
-      timers.current.push(
-        window.setTimeout(() => {
-          navigate(to);
-          window.scrollTo(0, 0);
-          // Let the new page paint under the veil before it lifts.
-          timers.current.push(
-            window.setTimeout(() => {
-              setPhase('reveal');
-              timers.current.push(
-                window.setTimeout(() => {
-                  setPhase('idle');
-                  busy.current = false;
-                }, REVEAL_MS + 50),
-              );
-            }, HOLD_MS),
-          );
-        }, COVER_MS),
-      );
+
+      const reveal = (rect: DOMRect | null) => {
+        setTarget(rect);
+        setPhase('reveal');
+        later(() => {
+          setPhase('idle');
+          setTarget(null);
+          busy.current = false;
+        }, REVEAL_MS + 50);
+      };
+
+      later(() => {
+        navigate(to);
+        window.scrollTo(0, 0);
+        // Let the new page paint under the veil before it lifts. A lazy page may still be loading:
+        // wait (briefly) for its monogram so the veil's one has somewhere to land.
+        const started = performance.now();
+        const check = () => {
+          const el = findTarget();
+          if (el) return reveal(el.getBoundingClientRect());
+          if (performance.now() - started > TARGET_WAIT_MS) return reveal(null);
+          later(check, 50);
+        };
+        later(check, HOLD_MS);
+      }, COVER_MS);
     },
     [navigate, reduce],
   );
 
   return (
     <TransitionContext.Provider value={go}>
-      {children}
-      <Veil phase={phase} />
+      <VeilActiveContext.Provider value={phase !== 'idle'}>
+        {children}
+        <Veil phase={phase} target={target} />
+      </VeilActiveContext.Provider>
     </TransitionContext.Provider>
   );
 }
@@ -70,26 +100,66 @@ export function usePageTransition() {
   return useContext(TransitionContext);
 }
 
-function Veil({ phase }: { phase: Phase }) {
+/**
+ * For a page's monogram (marked with VEIL_TARGET). `arrived`: the page mounted under the veil, so
+ * it should skip its own entrance (the veil's monogram flies in instead). `hidden`: keep it
+ * invisible until the flying monogram lands on it.
+ */
+export function useVeilLanding(): { arrived: boolean; hidden: boolean } {
+  const active = useContext(VeilActiveContext);
+  const [arrived] = useState(active);
+  return { arrived, hidden: arrived && active };
+}
+
+function Veil({ phase, target }: { phase: Phase; target: DOMRect | null }) {
   const { t } = useI18n();
   const { bride, groom } = wedding.couple;
+  const markRef = useRef<HTMLDivElement>(null);
+  const flying = phase === 'reveal' && target !== null;
+
+  // Fly the monogram from its place on the veil to the page's monogram.
+  useLayoutEffect(() => {
+    if (!flying || !target) return;
+    const svg = markRef.current?.querySelector('svg');
+    if (!svg) return;
+    const from = svg.getBoundingClientRect();
+    if (!from.width) return;
+    const dx = target.left + target.width / 2 - (from.left + from.width / 2);
+    const dy = target.top + target.height / 2 - (from.top + from.height / 2);
+    const s = target.width / from.width;
+    const anim = svg.animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) scale(${s})` }], {
+      duration: REVEAL_MS,
+      easing: EASE,
+      fill: 'forwards',
+    });
+    return () => anim.cancel();
+  }, [flying, target]);
+
   // Mounted only while it is in use: nothing to paint or decode on an idle page.
   if (phase === 'idle') return null;
   return (
     <div
       aria-hidden="true"
       data-phase={phase}
-      className="veil wash-a no-print pointer-events-none fixed inset-0 z-[60] grid place-items-center"
+      data-fly={flying || undefined}
+      className="veil no-print pointer-events-none fixed inset-0 z-[60] grid place-items-center"
       style={{ '--veil-in': `${COVER_MS}ms`, '--veil-out': `${REVEAL_MS}ms` } as CSSProperties}
     >
-      <div className="veil-mark flex flex-col items-center">
+      <div className="veil-bg wash-a absolute inset-0" />
+      <div ref={markRef} className="veil-mark relative flex flex-col items-center">
         <div className="relative grid size-[clamp(150px,36vw,210px)] place-items-center">
-          <span className="absolute inset-0 rounded-full border border-gold/70" />
-          <span className="absolute inset-[6px] rounded-full border border-gold/30" />
-          <Monogram first={bride.name.en[0] ?? 'P'} second={groom.name.en[0] ?? 'M'} className="relative h-[72%] w-auto" />
+          <span className="veil-trim absolute inset-0 rounded-full border border-gold/70" />
+          <span className="veil-trim absolute inset-[6px] rounded-full border border-gold/30" />
+          <Monogram
+            first={bride.name.en[0] ?? 'P'}
+            second={groom.name.en[0] ?? 'M'}
+            className="relative h-[72%] w-auto origin-center will-change-transform"
+          />
         </div>
-        <GoldRule className="mt-5" />
-        <p className="mt-2 font-display text-[clamp(20px,5vw,26px)] leading-[1.7] text-forest">{t.common.shubhVivah}</p>
+        <div className="veil-trim flex flex-col items-center">
+          <GoldRule className="mt-5" />
+          <p className="mt-2 font-display text-[clamp(20px,5vw,26px)] leading-[1.7] text-forest">{t.common.shubhVivah}</p>
+        </div>
       </div>
     </div>
   );

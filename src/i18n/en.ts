@@ -22,7 +22,6 @@ export const en: Dict = {
   },
   card: {
     open: 'Open Invitation',
-    guestPrefix: 'Mr. / Mrs.',
     guestGeneric: 'Dear Family & Friends',
     greeting: 'Dear',
     dear: 'Dear',
@@ -118,10 +117,6 @@ export const en: Dict = {
   footer: {
     closing: 'Your presence is the greatest blessing we could ask for.',
     awaiting: (family) => `Awaiting you, the ${family} family`,
-    share: 'Share this invitation',
-    shareText: (couple, date, place) => `Jai Shri Krishna 🙏 You are invited to the wedding of ${couple}: ${date}, ${place}. All the details are here:`,
-    copied: 'Link copied',
-    downloadPdf: 'PDF invitation',
     backToCard: 'Back to the card',
   },
   music: {
@@ -165,7 +160,6 @@ export const en: Dict = {
     scanMap: 'Map to the venue',
     savePdf: 'Print / Save as PDF',
     contact: 'Contact',
-    writeName: 'Space to write the guest name',
     with: '&',
   },
   dev: {

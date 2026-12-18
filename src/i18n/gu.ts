@@ -29,7 +29,6 @@ export const gu: Dict = {
   },
   card: {
     open: 'આમંત્રણ ખોલો',
-    guestPrefix: 'શ્રીમાન / શ્રીમતી',
     guestGeneric: 'સ્નેહી સ્વજન શ્રી',
     greeting: 'સ્નેહી શ્રી',
     dear: 'સ્નેહી',
@@ -125,10 +124,6 @@ export const gu: Dict = {
   footer: {
     closing: 'આપની હાજરી જ અમારો સૌથી મોટો આશીર્વાદ છે.',
     awaiting: () => ``,
-    share: 'આમંત્રણ શેર કરો',
-    shareText: (couple, date, place) => `જય શ્રી કૃષ્ણ 🙏 ${couple}ના શુભ લગ્નનું આમંત્રણ: ${date}, ${place}. વિગતો અહીં જુઓ:`,
-    copied: 'લિંક કોપી થઈ ગઈ',
-    downloadPdf: 'PDF કંકોતરી',
     backToCard: 'કંકોતરી પર પાછા',
   },
   music: {
@@ -172,7 +167,6 @@ export const gu: Dict = {
     scanMap: 'લગ્ન સ્થળનો નકશો',
     savePdf: 'છાપો / PDF સાચવો',
     contact: 'સંપર્ક',
-    writeName: 'મહેમાનનું નામ લખવા માટે જગ્યા',
     with: 'સંગ',
   },
   dev: {

@@ -53,11 +53,6 @@ export function CoverPage() {
         {y}
       </p>
       <p className="pp-body mt-[0.6cqi] text-forest">{weekday}</p>
-
-      <div className="mt-[4.4cqi] flex w-[46cqi] items-end gap-[1.6cqi] text-left" aria-label={t.print.writeName}>
-        <span className="pp-body shrink-0 font-display text-forest">{t.card.guestPrefix}</span>
-        <span className="pp-writeline" />
-      </div>
     </Sheet>
   );
 }

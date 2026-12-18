@@ -23,24 +23,6 @@ export function openExternal(url: string): void {
   window.location.href = url;
 }
 
-/**
- * Shares via the Web Share API when available, else falls back to a WhatsApp share.
- * Returns 'shared' | 'whatsapp' | 'cancelled'.
- */
-export async function shareInvite(opts: { title: string; text: string; url: string }): Promise<'shared' | 'whatsapp' | 'cancelled'> {
-  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-    try {
-      await navigator.share(opts);
-      return 'shared';
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') return 'cancelled';
-      // Some webviews expose share() but reject it: fall through to WhatsApp.
-    }
-  }
-  openExternal(whatsappUrl(`${opts.text} ${opts.url}`));
-  return 'whatsapp';
-}
-
 /** Copies text, with a fallback for browsers without the async clipboard API. */
 export async function copyText(text: string): Promise<boolean> {
   try {

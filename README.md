@@ -4,7 +4,7 @@ A mobile-first wedding invitation (kankotri) in Gujarati, Hindi and English.
 
 - **`/`**: the welcome page: jasmine garlands, lotus, the couple's monogram and the date. Guests tap **Open the invitation** and the music starts.
 - **`/details`**: everything else: countdown, poem, families, the two days' events, venue map, blessings and contacts.
-- **`/print`**: the same invitation as five square pages, for the PDF download.
+- **`/print`**: the same invitation as square pages, used to make the PDF files in `docs/` (not linked from the site).
 - **`/invite-link`**: a hidden page for the hosts to make personal links for each guest.
 
 Everything you will want to change is in **one file**: [`src/data/wedding.ts`](src/data/wedding.ts).
@@ -30,7 +30,7 @@ Other commands:
 |---|---|
 | `pnpm build` | Checks the code and builds the website into `dist/` |
 | `pnpm preview` | Shows the built website at http://localhost:4173 |
-| `pnpm build:pdf` | Makes the three PDF invitations (see section 5) |
+| `pnpm build:pdf` | Makes the four PDF invitations in `docs/` (see section 6) |
 | `pnpm build:og` | Makes the WhatsApp/Facebook preview image and the iPhone icon (see section 6) |
 
 With npm, use `npm install`, `npm run dev`, `npm run build`, and so on.
@@ -107,16 +107,23 @@ The guest sees their name on the card ("સ્નેહી શ્રી રમ�
 
 ## 6. PDF invitations
 
-The details page has a **Download PDF** button. Make the files once (and again after any change):
+The site itself has no PDF download or share button. The PDFs are files you send by hand (WhatsApp, email, print). Make them once (and again after any change):
 
 ```bash
 pnpm exec playwright install chromium   # once, downloads a browser for printing
 pnpm build:pdf
 ```
 
-This creates `public/invitation-gu.pdf`, `invitation-hi.pdf` and `invitation-en.pdf`. Each has five square 21 × 21 cm pages with real, selectable text and QR codes for the website and the hall's map. Each file is about 0.3 MB.
+This creates four files in `docs/`:
 
-**No-install fallback:** run `pnpm dev`, open http://localhost:5173/print?lang=gu in Chrome and press **Ctrl+P** (Mac: Cmd+P). Choose **Save as PDF**, set **Margins: None** and turn on **Background graphics**. Change `lang=gu` to `hi` or `en` for the other languages. Until the PDF files exist, the Download button opens this print page.
+| File | For whom | Pages |
+|---|---|---|
+| `invitation-wedding-gu.pdf`, `invitation-wedding-en.pdf` | Guests invited to the wedding day only | cover, invitation, wedding day, closing |
+| `invitation-both-days-gu.pdf`, `invitation-both-days-en.pdf` | Guests invited to both days | cover, invitation, day 1, day 2, closing |
+
+Square 21 × 21 cm pages with real, selectable text, a clickable venue address and QR codes for the website and the hall's map. Each file is well under 1 MB.
+
+**No-install fallback:** run `pnpm dev`, open http://localhost:5173/print?lang=gu in Chrome and press **Ctrl+P** (Mac: Cmd+P). Choose **Save as PDF**, set **Margins: None** and turn on **Background graphics**. Use `lang=en` for English and add `&days=wedding` for the wedding-only version.
 
 ---
 
@@ -142,7 +149,7 @@ The site is static files in `dist/`, so any static host works. Single-page routi
 1. Put this folder in a GitHub repository.
 2. Go to https://vercel.com, choose **Add New → Project**, and pick the repository.
 3. Vercel reads `vercel.json`: build command `pnpm build`, output folder `dist`. Press **Deploy**.
-4. Copy your address (for example `https://pooja-weds-mayur.vercel.app`) into `siteUrl` in `wedding.ts`. Then run `pnpm build:pdf` and `pnpm build:og`, commit, and push. Vercel redeploys by itself.
+4. Copy your address (for example `https://pooja-weds-mayur.vercel.app`) into `siteUrl` in `wedding.ts`. Then run `pnpm build:og` (and `pnpm build:pdf`, so the QR codes in the PDFs point to the live site), commit, and push. Vercel redeploys by itself.
 
 Or from the terminal: `pnpm dlx vercel` (first time), then `pnpm dlx vercel --prod`.
 

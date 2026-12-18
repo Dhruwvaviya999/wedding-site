@@ -13,8 +13,8 @@ import { MameruSection } from '../components/details/MameruSection';
 import { PoemSection } from '../components/details/PoemSection';
 import { VenueSection } from '../components/details/VenueSection';
 import { wedding } from '../data/wedding';
+import { useAutoScroll } from '../hooks/useAutoScroll';
 import { useScrollSpy } from '../hooks/useScrollSpy';
-import { useShareInvite } from '../hooks/useShareInvite';
 import type { SectionId } from '../i18n/types';
 import { readGuest } from '../lib/guest';
 import { useMusic } from '../lib/music';
@@ -26,7 +26,6 @@ export default function DetailsPage() {
   const guest = useMemo(() => readGuest(), []);
   const [menu, setMenu] = useState(false);
   const menuRef = useRef<HTMLButtonElement>(null);
-  const share = useShareInvite();
 
   // Music is heard only on this route: fade in on arrival, fade out on leaving.
   const music = useMusic();
@@ -53,6 +52,8 @@ export default function DetailsPage() {
     [],
   );
   const active = useScrollSpy(sections);
+  // On arrival the page reads itself down to the end; any touch hands control back.
+  useAutoScroll(sections);
 
   const openMenu = useCallback(() => setMenu(true), []);
   const closeMenu = useCallback(() => setMenu(false), []);
@@ -78,7 +79,7 @@ export default function DetailsPage() {
       </main>
       <Footer />
       <SectionRail sections={sections} active={active} hidden={menu} />
-      <MenuOverlay open={menu} onClose={closeMenu} sections={sections} active={active} onShare={share} returnFocusRef={menuRef} />
+      <MenuOverlay open={menu} onClose={closeMenu} sections={sections} active={active} returnFocusRef={menuRef} />
     </>
   );
 }

@@ -50,7 +50,6 @@ export interface Dict {
   };
   card: {
     open: string;
-    guestPrefix: string;
     guestGeneric: string;
     greeting: string;
     /** Greeting without an honorific, for a guest name that already has one (e.g. "શ્રી ..."). */
@@ -144,10 +143,6 @@ export interface Dict {
   footer: {
     closing: string;
     awaiting: (family: string) => string;
-    share: string;
-    shareText: (couple: string, date: string, place: string) => string;
-    copied: string;
-    downloadPdf: string;
     /** Footer link back to the opening card ("/"). */
     backToCard: string;
   };
@@ -184,7 +179,6 @@ export interface Dict {
     scanMap: string;
     savePdf: string;
     contact: string;
-    writeName: string;
     /** Joins the bride's and groom's names on the printed invitation, e.g. "સંગ" / "&". */
     with: string;
   };

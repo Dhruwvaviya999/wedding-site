@@ -29,7 +29,6 @@ export const hi: Dict = {
   },
   card: {
     open: 'निमंत्रण खोलें',
-    guestPrefix: 'श्रीमान / श्रीमती',
     guestGeneric: 'प्रिय स्नेहीजन',
     greeting: 'प्रिय',
     dear: 'प्रिय',
@@ -125,10 +124,6 @@ export const hi: Dict = {
   footer: {
     closing: 'आपकी उपस्थिति ही हमारे लिए सबसे बड़ा आशीर्वाद है।',
     awaiting: (family) => `आपकी प्रतीक्षा में, ${family} परिवार`,
-    share: 'निमंत्रण शेयर करें',
-    shareText: (couple, date, place) => `जय श्री कृष्ण 🙏 ${couple} के शुभ विवाह का निमंत्रण: ${date}, ${place}। पूरी जानकारी यहाँ देखें:`,
-    copied: 'लिंक कॉपी हो गया',
-    downloadPdf: 'PDF कंकोत्री',
     backToCard: 'कंकोत्री पर वापस',
   },
   music: {
@@ -172,7 +167,6 @@ export const hi: Dict = {
     scanMap: 'विवाह स्थल का नक्शा',
     savePdf: 'प्रिंट / PDF सेव करें',
     contact: 'संपर्क',
-    writeName: 'मेहमान का नाम लिखने की जगह',
     with: 'संग',
   },
   dev: {

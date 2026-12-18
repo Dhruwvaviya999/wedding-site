@@ -23,7 +23,18 @@ function VenueBlock({ venue, kicker, when, primary = false }: { venue: Venue; ki
       >
         {L(venue.name)}
       </h3>
-      <address className="mx-auto mt-2 max-w-[24rem] font-body not-italic leading-(--lh-body) text-ink/75 text-pretty">{L(venue.address)}</address>
+      {/* the address itself opens the map (the two links below stay for "Directions") */}
+      <address className="mx-auto mt-2 max-w-[24rem] font-body not-italic leading-(--lh-body) text-pretty">
+        <a
+          href={mapsLink(venue)}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={t.venue.openInMaps}
+          className="text-ink/75 underline decoration-gold/45 underline-offset-4 transition-colors hover:text-rosewine hover:decoration-rosewine/50"
+        >
+          {L(venue.address)}
+        </a>
+      </address>
       <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 sm:gap-x-5">
         <a href={mapsLink(venue)} target="_blank" rel="noopener noreferrer" className="q-link">
           <MapPin aria-hidden="true" />

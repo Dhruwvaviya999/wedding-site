@@ -28,7 +28,7 @@ function QrTile({ svg, caption, small = false }: { svg: string | undefined; capt
  * Page 5: blessings and the family list when they are filled in; otherwise a kalash with the
  * closing blessing. Then the QR codes (site + hall map) and the contact.
  */
-export function ClosingPage({ qr }: { qr: QrSet | null }) {
+export function ClosingPage({ qr, label = '5' }: { qr: QrSet | null; label?: string }) {
   const { t, L } = useI18n();
   const { blessings, familyList, inviter, couple, brideFamily } = wedding;
   const noLists = blessings.length === 0 && familyList.length === 0;
@@ -44,7 +44,7 @@ export function ClosingPage({ qr }: { qr: QrSet | null }) {
 
   return (
     <Sheet
-      label="5"
+      label={label}
       wash="d"
       className="justify-center"
       art={

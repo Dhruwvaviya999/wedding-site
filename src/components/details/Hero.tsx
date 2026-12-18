@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Download } from 'lucide-react';
 import { m } from 'motion/react';
-import { Link } from 'react-router-dom';
 import { GarlandCorner, GoldRule, LotusArt, Monogram, PetalShape } from '../../assets/svg/botanicals';
 import { Bansuri, MorPankh } from '../../assets/svg/ornaments';
 import { wedding, type Person } from '../../data/wedding';
 import { scrollToSection } from '../../hooks/useScrollSpy';
-import { usePdfLink } from '../../hooks/usePdfLink';
 import { useI18n } from '../../i18n';
 import { asset } from '../../lib/asset';
 import { useVeilLanding } from '../Curtain';
@@ -39,7 +36,7 @@ function ScrollCue({ label }: { label: string }) {
       {...rise(1)}
       type="button"
       onClick={() => scrollToSection('invitation')}
-      className="group relative flex min-h-11 flex-col items-center gap-2 px-4 pt-1 font-ui text-[12.5px] text-rosewine/70 transition-colors hover:text-rosewine"
+      className="group relative flex min-h-11 flex-col items-center gap-2 px-4 pt-1 font-ui text-[15px] text-rosewine/75 transition-colors hover:text-rosewine sm:text-[16px]"
     >
       <span>{label}</span>
       <span aria-hidden="true" className="scroll-cue relative block h-9 w-px overflow-hidden bg-gold/25 sm:h-11">
@@ -145,7 +142,6 @@ function ArchArt() {
  */
 export function Hero() {
   const { t, date, lang } = useI18n();
-  const pdf = usePdfLink(lang);
   const artSrc = asset(wedding.art.krishnaRadha);
   const [art, setArt] = useState(false);
   // Optional painting: shown only if public/images/krishna-radha.png exists.
@@ -160,15 +156,6 @@ export function Hero() {
   const nameClass = en
     ? 'font-script font-normal text-[clamp(3.4rem,min(19vw,9.6svh),6rem)] leading-[1.12] lg:text-[clamp(4.5rem,10.5svh,6.5rem)]'
     : 'font-display text-[clamp(2.5rem,min(16vw,7.4svh),4.5rem)] leading-[1.42] lg:text-[clamp(3.5rem,8svh,5rem)]';
-
-  const pdfInner = (
-    <>
-      <Download aria-hidden="true" className="size-4" />
-      {t.footer.downloadPdf}
-    </>
-  );
-  const pdfClass =
-    'inline-flex min-h-11 items-center gap-1.5 px-2 font-ui text-[13.5px] text-gold-deep underline decoration-gold/40 underline-offset-[6px] transition-colors hover:text-rosewine hover:decoration-rosewine/50';
 
   return (
     <section
@@ -233,18 +220,6 @@ export function Hero() {
             >
               {date(wedding.weddingDate, 'long')}
             </p>
-          </m.div>
-
-          <m.div {...rise(0.62)} className="mt-1">
-            {pdf.isFile ? (
-              <a href={pdf.href} download={pdf.filename} className={pdfClass}>
-                {pdfInner}
-              </a>
-            ) : (
-              <Link to={pdf.to} className={pdfClass}>
-                {pdfInner}
-              </Link>
-            )}
           </m.div>
         </div>
 

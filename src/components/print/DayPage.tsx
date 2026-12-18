@@ -1,11 +1,27 @@
 import { LotusArt } from '../../assets/svg/botanicals';
-import { venueOf, type Day } from '../../data/wedding';
+import { mapsLink, venueOf, type Day } from '../../data/wedding';
 import { useI18n } from '../../i18n';
 import { Garland } from './Garland';
 import { ArchIcon, Rule, Sheet, type Wash } from './Sheet';
 
-/** Pages 3 and 4: one day's programme as a centred timeline, then the venue. */
-export function DayPage({ day, index, label, wash }: { day: Day; index: number; label: string; wash: Wash }) {
+/**
+ * Pages 3 and 4: one day's programme as a centred timeline, then the venue (its address is a
+ * link to the map, which the PDF keeps). `showDayNo={false}` hides the "Day 2" caption in the
+ * wedding-only PDF, where there is no day 1.
+ */
+export function DayPage({
+  day,
+  index,
+  label,
+  wash,
+  showDayNo = true,
+}: {
+  day: Day;
+  index: number;
+  label: string;
+  wash: Wash;
+  showDayNo?: boolean;
+}) {
   const { t, L, num, date, time, timeRange } = useI18n();
   const venue = venueOf(day);
   const dense = day.events.length > 4;
@@ -36,11 +52,13 @@ export function DayPage({ day, index, label, wash }: { day: Day; index: number; 
         </>
       }
     >
-      <p className="pp-small pp-caps flex items-center gap-[1.2cqi] font-semibold text-gold-deep">
-        <span className="h-px w-[5cqi] bg-linear-to-r from-transparent to-gold" aria-hidden="true" />
-        {t.common.dayN(num(index + 1))}
-        <span className="h-px w-[5cqi] bg-linear-to-l from-transparent to-gold" aria-hidden="true" />
-      </p>
+      {showDayNo && (
+        <p className="pp-small pp-caps flex items-center gap-[1.2cqi] font-semibold text-gold-deep">
+          <span className="h-px w-[5cqi] bg-linear-to-r from-transparent to-gold" aria-hidden="true" />
+          {t.common.dayN(num(index + 1))}
+          <span className="h-px w-[5cqi] bg-linear-to-l from-transparent to-gold" aria-hidden="true" />
+        </p>
+      )}
       <h2 className="pp-title font-display text-rosewine">{L(day.title)}</h2>
       <p className="pp-body text-forest">{date(day.date, 'long')}</p>
       <p className="pp-small text-ink/65">{L(day.tithi)}</p>
@@ -66,7 +84,9 @@ export function DayPage({ day, index, label, wash }: { day: Day; index: number; 
         <span className="pointer-events-none absolute inset-[0.5cqi] border border-gold/35" aria-hidden="true" />
         <p className="pp-micro pp-caps font-semibold text-gold-deep">{L(venue.label)}</p>
         <p className="pp-lead font-display text-rosewine">{L(venue.name)}</p>
-        <p className="pp-small text-ink/75">{L(venue.address)}</p>
+        <a href={mapsLink(venue)} className="pp-small block text-ink/75 underline decoration-gold/50 underline-offset-[0.5cqi]">
+          {L(venue.address)}
+        </a>
       </div>
     </Sheet>
   );

@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react';
-import { ArrowLeft, Download, Share2, X } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 import { AnimatePresence, m, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react';
-import { Link } from 'react-router-dom';
 import { GarlandCorner, GoldRule, Monogram } from '../../assets/svg/botanicals';
 import { wedding } from '../../data/wedding';
 import { scrollToSection } from '../../hooks/useScrollSpy';
-import { usePdfLink } from '../../hooks/usePdfLink';
 import { useI18n } from '../../i18n';
 import type { SectionId } from '../../i18n/types';
 import { usePageTransition } from '../Curtain';
@@ -229,19 +227,16 @@ export function MenuOverlay({
   onClose,
   sections,
   active,
-  onShare,
   returnFocusRef,
 }: {
   open: boolean;
   onClose: () => void;
   sections: SectionId[];
   active: string;
-  onShare: () => void;
   returnFocusRef: RefObject<HTMLButtonElement | null>;
 }) {
   const { t, lang } = useI18n();
   const go = usePageTransition();
-  const pdf = usePdfLink(lang);
   const reduce = useReducedMotion();
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -374,21 +369,6 @@ export function MenuOverlay({
               <span aria-hidden="true" className="h-px w-24 bg-gradient-to-r from-gold/0 via-gold/70 to-gold/0" />
               <LanguageSwitch className="mt-[clamp(14px,2.4vh,22px)]" />
               <div className="mt-3 flex flex-wrap items-center justify-center gap-x-1 gap-y-0">
-                <button type="button" onClick={onShare} className={quietLink}>
-                  <Share2 aria-hidden="true" className="size-4 text-gold-deep" strokeWidth={1.6} />
-                  {t.footer.share}
-                </button>
-                {pdf.isFile ? (
-                  <a href={pdf.href} download={pdf.filename} className={quietLink}>
-                    <Download aria-hidden="true" className="size-4 text-gold-deep" strokeWidth={1.6} />
-                    {t.footer.downloadPdf}
-                  </a>
-                ) : (
-                  <Link to={pdf.to} onClick={onClose} className={quietLink}>
-                    <Download aria-hidden="true" className="size-4 text-gold-deep" strokeWidth={1.6} />
-                    {t.footer.downloadPdf}
-                  </Link>
-                )}
                 <button
                   type="button"
                   onClick={() => {

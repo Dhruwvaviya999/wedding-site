@@ -12,8 +12,10 @@ import { I18nProvider, LANGS, isLang, useI18n } from '../i18n';
 import { siteRoot } from '../lib/asset';
 
 /**
- * Route "/print?lang=gu|hi|en": five square pages (210 × 210 mm) for the PDF.
- * `npm run build:pdf` prints this page with Playwright; Ctrl+P / "Save as PDF" gives the same result.
+ * Route "/print?lang=gu|hi|en": the square pages (210 × 210 mm) for the PDF.
+ *   default            five pages: cover, invitation, day 1, day 2, closing (guests invited to both days)
+ *   &days=wedding      four pages: the day 1 programme is left out (guests invited to the wedding only)
+ * `npm run build:pdf` prints these with Playwright into docs/; Ctrl+P / "Save as PDF" gives the same result.
  * "/print?og=1" renders the 1200 × 630 share image instead.
  */
 export default function PrintPage() {
@@ -21,10 +23,11 @@ export default function PrintPage() {
   const q = params.get('lang');
   const lang: Lang = isLang(q) ? q : 'gu';
   const og = params.get('og') === '1';
+  const weddingOnly = params.get('days') === 'wedding';
   return (
-    <I18nProvider forced={lang} key={lang}>
+    <I18nProvider forced={lang} key={`${lang}-${weddingOnly ? 'wedding' : 'all'}`}>
       <div lang={lang} className={og ? '' : 'pp-root'}>
-        {og ? <OgImage /> : <PrintDocument />}
+        {og ? <OgImage /> : <PrintDocument weddingOnly={weddingOnly} />}
       </div>
     </I18nProvider>
   );
@@ -34,8 +37,9 @@ const QR_OPTS = { type: 'svg' as const, margin: 0, errorCorrectionLevel: 'M' as 
 
 const LANG_LABEL: Record<Lang, string> = { gu: 'ગુજરાતી', hi: 'हिन्दी', en: 'English' };
 
-function PrintDocument() {
+function PrintDocument({ weddingOnly }: { weddingOnly: boolean }) {
   const { t, lang, coupleShort } = useI18n();
+  const variant = weddingOnly ? '&days=wedding' : '';
   const [qr, setQr] = useState<QrSet | null>(null);
   const [fonts, setFonts] = useState(false);
 
@@ -73,7 +77,7 @@ function PrintDocument() {
           {LANGS.map((l) => (
             <Link
               key={l}
-              to={`/print?lang=${l}`}
+              to={`/print?lang=${l}${variant}`}
               lang={l}
               aria-current={l === lang ? 'page' : undefined}
               className={`rounded-full px-3 py-1.5 transition-colors ${
@@ -88,9 +92,9 @@ function PrintDocument() {
 
       <CoverPage />
       <InvitePage />
-      {day1 && <DayPage day={day1} index={0} label="3" wash="c" />}
-      {day2 && <DayPage day={day2} index={1} label="4" wash="b" />}
-      <ClosingPage qr={qr} />
+      {!weddingOnly && day1 && <DayPage day={day1} index={0} label="3" wash="c" />}
+      {day2 && <DayPage day={day2} index={1} label={weddingOnly ? '3' : '4'} wash="b" showDayNo={!weddingOnly} />}
+      <ClosingPage qr={qr} label={weddingOnly ? '4' : '5'} />
     </div>
   );
 }

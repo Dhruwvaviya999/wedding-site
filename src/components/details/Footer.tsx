@@ -1,30 +1,18 @@
-import { ArrowLeft, Download, Share2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { GoldRule, Monogram } from '../../assets/svg/botanicals';
 import { wedding } from '../../data/wedding';
-import { usePdfLink } from '../../hooks/usePdfLink';
-import { useShareInvite } from '../../hooks/useShareInvite';
 import { useI18n } from '../../i18n';
 import { usePageTransition } from '../Curtain';
 
 /**
- * The end of the card: monogram, the closing line, a quiet row of three text links
- * (PDF, share, back to the card) and the fine print. Bottom padding (in .footer-end) keeps
- * the last line clear of the floating menu and music discs.
+ * The end of the card: monogram, the closing line, a quiet "back to the card" link and the
+ * fine print. Bottom padding (in .footer-end) keeps the last line clear of the floating menu
+ * and music discs.
  */
 export function Footer() {
   const { t, L, lang, date, coupleText } = useI18n();
-  const pdf = usePdfLink(lang);
   const go = usePageTransition();
-  const share = useShareInvite();
   const { bride, groom } = wedding.couple;
-
-  const pdfLabel = (
-    <>
-      <Download aria-hidden="true" />
-      {t.footer.downloadPdf}
-    </>
-  );
 
   return (
     <footer className="footer-end fade-t relative overflow-hidden pt-16 text-center sm:pt-20">
@@ -46,26 +34,7 @@ export function Footer() {
       <GoldRule className="mt-9" />
 
       <div className="mt-5 px-6">
-        <ul className="flex flex-col items-center sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-6">
-          <li>
-            {pdf.isFile ? (
-              <a href={pdf.href} download={pdf.filename} className="q-link">
-                {pdfLabel}
-              </a>
-            ) : (
-              <Link to={pdf.to} className="q-link">
-                {pdfLabel}
-              </Link>
-            )}
-          </li>
-          <li aria-hidden="true" className="q-sep hidden sm:inline-block" />
-          <li>
-            <button type="button" onClick={share} className="q-link">
-              <Share2 aria-hidden="true" />
-              {t.footer.share}
-            </button>
-          </li>
-          <li aria-hidden="true" className="q-sep hidden sm:inline-block" />
+        <ul className="flex flex-col items-center">
           <li>
             <button type="button" onClick={() => go('/')} className="q-link">
               <ArrowLeft aria-hidden="true" />

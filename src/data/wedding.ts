@@ -132,7 +132,6 @@ export interface WeddingConfig {
   gallery: string[];
   music: { src: string };
   art: { krishnaRadha: string };
-  pdf: L10n;
 }
 
 const venues: Record<Venue['id'], Venue> = {
@@ -641,9 +640,6 @@ export const wedding: WeddingConfig = {
 
   /** Optional artwork. If the file is missing, it is simply not shown. */
   art: { krishnaRadha: 'images/krishna-radha.png' },
-
-  /** PDF downloads, created by `npm run build:pdf`. */
-  pdf: { gu: 'invitation-gu.pdf', hi: 'invitation-hi.pdf', en: 'invitation-en.pdf' },
 };
 
 /** Venue for a given day. */

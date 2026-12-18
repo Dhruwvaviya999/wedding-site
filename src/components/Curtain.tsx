@@ -20,7 +20,15 @@ const EASE = 'cubic-bezier(0.22, 0.8, 0.24, 1)';
  */
 const VEIL_TARGET = 'data-veil-target';
 
-const TransitionContext = createContext<(to: string) => void>(() => undefined);
+export type GoOptions = {
+  /**
+   * Where a VeilMark already stands on the current page (its bounding box). The veil takes it
+   * over from there instead of fading its own in: hide the page's copy in the same update.
+   */
+  markFrom?: DOMRect;
+};
+
+const TransitionContext = createContext<(to: string, options?: GoOptions) => void>(() => undefined);
 /** True while the veil is up (covering or lifting). */
 const VeilActiveContext = createContext(false);
 
@@ -38,13 +46,14 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion();
   const [phase, setPhase] = useState<Phase>('idle');
   const [target, setTarget] = useState<DOMRect | null>(null);
+  const [markFrom, setMarkFrom] = useState<DOMRect | null>(null);
   const timers = useRef<number[]>([]);
   const busy = useRef(false);
 
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
 
   const go = useCallback(
-    (to: string) => {
+    (to: string, options?: GoOptions) => {
       const later = (fn: () => void, ms: number) => {
         timers.current.push(window.setTimeout(fn, ms));
       };
@@ -56,6 +65,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       if (busy.current) return;
       busy.current = true;
       setTarget(null);
+      setMarkFrom(options?.markFrom ?? null);
       setPhase('cover');
 
       const reveal = (rect: DOMRect | null) => {
@@ -64,6 +74,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         later(() => {
           setPhase('idle');
           setTarget(null);
+          setMarkFrom(null);
           busy.current = false;
         }, REVEAL_MS + 50);
       };
@@ -90,7 +101,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     <TransitionContext.Provider value={go}>
       <VeilActiveContext.Provider value={phase !== 'idle'}>
         {children}
-        <Veil phase={phase} target={target} />
+        <Veil phase={phase} target={target} markFrom={markFrom} />
       </VeilActiveContext.Provider>
     </TransitionContext.Provider>
   );
@@ -111,11 +122,53 @@ export function useVeilLanding(): { arrived: boolean; hidden: boolean } {
   return { arrived, hidden: arrived && active };
 }
 
-function Veil({ phase, target }: { phase: Phase; target: DOMRect | null }) {
+/**
+ * The veil's centrepiece: the monogram in a fine gold ring, a gold rule and "Shubh Vivah".
+ * Exported so a page can show the very same mark (the card's inside) and hand it to the veil.
+ */
+export function VeilMark({ className = '' }: { className?: string }) {
   const { t } = useI18n();
   const { bride, groom } = wedding.couple;
+  return (
+    <div className={`flex flex-col items-center ${className}`}>
+      <div className="relative grid size-[clamp(150px,36vw,210px)] place-items-center">
+        <span className="veil-trim absolute inset-0 rounded-full border border-gold/70" />
+        <span className="veil-trim absolute inset-[6px] rounded-full border border-gold/30" />
+        <Monogram
+          first={bride.name.en[0] ?? 'P'}
+          second={groom.name.en[0] ?? 'M'}
+          className="relative h-[72%] w-auto origin-center will-change-transform"
+        />
+      </div>
+      <div className="veil-trim flex flex-col items-center">
+        <GoldRule className="mt-5" />
+        <p className="mt-2 font-display text-[clamp(20px,5vw,26px)] leading-[1.7] text-forest">{t.common.shubhVivah}</p>
+      </div>
+    </div>
+  );
+}
+
+function Veil({ phase, target, markFrom }: { phase: Phase; target: DOMRect | null; markFrom: DOMRect | null }) {
   const markRef = useRef<HTMLDivElement>(null);
   const flying = phase === 'reveal' && target !== null;
+  const handoff = phase === 'cover' && markFrom !== null;
+
+  // Handed over by the page: glide from where the page's mark stood to the centre.
+  useLayoutEffect(() => {
+    if (!handoff || !markFrom) return;
+    const el = markRef.current;
+    if (!el) return;
+    const own = el.getBoundingClientRect();
+    if (!own.width) return;
+    const dx = markFrom.left + markFrom.width / 2 - (own.left + own.width / 2);
+    const dy = markFrom.top + markFrom.height / 2 - (own.top + own.height / 2);
+    const s = markFrom.width / own.width;
+    const anim = el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${s})` }, { transform: 'none' }], {
+      duration: COVER_MS,
+      easing: EASE,
+    });
+    return () => anim.cancel();
+  }, [handoff, markFrom]);
 
   // Fly the monogram from its place on the veil to the page's monogram.
   useLayoutEffect(() => {
@@ -142,24 +195,13 @@ function Veil({ phase, target }: { phase: Phase; target: DOMRect | null }) {
       aria-hidden="true"
       data-phase={phase}
       data-fly={flying || undefined}
+      data-handoff={markFrom ? true : undefined}
       className="veil no-print pointer-events-none fixed inset-0 z-[60] grid place-items-center"
       style={{ '--veil-in': `${COVER_MS}ms`, '--veil-out': `${REVEAL_MS}ms` } as CSSProperties}
     >
       <div className="veil-bg wash-a absolute inset-0" />
-      <div ref={markRef} className="veil-mark relative flex flex-col items-center">
-        <div className="relative grid size-[clamp(150px,36vw,210px)] place-items-center">
-          <span className="veil-trim absolute inset-0 rounded-full border border-gold/70" />
-          <span className="veil-trim absolute inset-[6px] rounded-full border border-gold/30" />
-          <Monogram
-            first={bride.name.en[0] ?? 'P'}
-            second={groom.name.en[0] ?? 'M'}
-            className="relative h-[72%] w-auto origin-center will-change-transform"
-          />
-        </div>
-        <div className="veil-trim flex flex-col items-center">
-          <GoldRule className="mt-5" />
-          <p className="mt-2 font-display text-[clamp(20px,5vw,26px)] leading-[1.7] text-forest">{t.common.shubhVivah}</p>
-        </div>
+      <div ref={markRef} className="veil-mark relative">
+        <VeilMark />
       </div>
     </div>
   );

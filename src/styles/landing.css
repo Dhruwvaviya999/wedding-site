@@ -91,14 +91,21 @@
 }
 
 /* Type scale: follows the smaller of width and height, so short wide screens stay in proportion. */
-.land-names {
-  font-size: clamp(21px, min(6.2vw, 3.9vh), 40px);
+.invite-names {
+  font-size: clamp(17px, min(5.2vw, 3.3vh), 28px);
 }
-.land-tag {
-  font-size: clamp(18px, min(5vw, 2.9vh), 28px);
+.invite-tag {
+  font-size: clamp(17px, min(4.8vw, 2.8vh), 24px);
 }
-.land-date {
-  font-size: clamp(25px, min(7.4vw, 4.4vh), 46px);
+.invite-date {
+  font-size: clamp(21px, min(6.4vw, 3.9vh), 34px);
+}
+.invite-mono {
+  height: clamp(80px, 15vh, 148px);
+}
+.invite-ganesh {
+  width: clamp(30px, 5.4vh, 46px);
+  height: clamp(30px, 5.4vh, 46px);
 }
 
 /* Old-style figures, as engraved on a printed card. */
@@ -154,7 +161,7 @@
   animation: veil-out var(--veil-out, 650ms) ease-in-out both;
 }
 /* Settles before the veil lifts, so the flight starts from a still mark. */
-.veil[data-phase='cover'] .veil-mark {
+.veil[data-phase='cover']:not([data-handoff]) .veil-mark {
   animation: veil-mark-in 500ms var(--ease-soft) 60ms both;
 }
 /* No landing spot on the new page: the mark simply fades away. */
@@ -169,10 +176,9 @@
 /* ------------------------------------------------------------------ */
 /*  Landing layout                                                    */
 /* ------------------------------------------------------------------ */
-.land-col {
-  padding-top: max(64px, calc(var(--safe-t) + 56px));
-  /* Phones: lift the column clear of the lotus in the bottom-right corner. */
-  padding-bottom: max(17vh, calc(var(--safe-b) + 96px));
+/* The stage clears the language chip above and the music disc below. */
+.land-stage {
+  padding: max(66px, calc(var(--safe-t) + 56px)) 16px max(28px, calc(var(--safe-b) + 20px));
 }
 
 /* Corners. The garland's strings scale with the box width (GarlandCorner). */
@@ -201,12 +207,8 @@
   padding-right: max(12px, var(--safe-r));
 }
 
-/* Short phones (e.g. 360 x 640): keep the button clear of the lotus ring; the page may scroll a little. */
+/* Short phones (e.g. 360 x 640): a smaller lotus, and Ganesh steps aside to give the card room. */
 @media (max-width: 767px) and (max-height: 720px) {
-  .land-col {
-    padding-top: max(72px, calc(var(--safe-t) + 60px));
-    padding-bottom: max(27vh, calc(var(--safe-b) + 160px));
-  }
   .land-lotus {
     width: min(48vw, 25vh, 330px);
   }
@@ -217,9 +219,8 @@
 }
 
 @media (min-width: 768px) {
-  .land-col {
-    padding-top: max(72px, calc(var(--safe-t) + 56px));
-    padding-bottom: max(56px, calc(var(--safe-b) + 40px));
+  .land-stage {
+    padding-block: max(48px, calc(var(--safe-t) + 40px));
   }
   .land-garland-l {
     width: min(30vw, 330px);
@@ -256,5 +257,278 @@
   }
   .land-lang {
     right: calc(220px * 1.25 + 4px);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  The invitation card (components/Landing.tsx)                      */
+/* ------------------------------------------------------------------ */
+@keyframes invite-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes invite-lift {
+  to {
+    transform: scale(1.025);
+  }
+}
+
+/* A gate-fold card: portrait, grows past 5:7 only if its words need the room. */
+.invite {
+  display: grid;
+  width: min(88vw, 400px);
+  aspect-ratio: 5 / 7;
+  border-radius: 14px;
+  perspective: 1500px;
+  box-shadow:
+    0 2px 4px -2px rgba(70, 45, 15, 0.18),
+    0 14px 26px -14px rgba(70, 45, 15, 0.3),
+    0 40px 70px -36px rgba(70, 45, 15, 0.45);
+  animation: invite-in 1000ms var(--ease-soft) 80ms both;
+}
+.invite[data-open] {
+  animation: invite-lift 950ms var(--ease-page) both;
+}
+
+.invite-face {
+  display: grid;
+  border-radius: 14px;
+}
+
+/* Paper: warm ivory, a breath of blush at the head and sage at the foot. */
+.invite-paper {
+  justify-content: center;
+  padding-block: clamp(26px, 5.2vh, 46px);
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 55% at 50% -8%, rgba(244, 217, 212, 0.42), transparent 62%),
+    radial-gradient(120% 50% at 50% 108%, rgba(156, 196, 179, 0.3), transparent 60%),
+    #fffbf4;
+}
+
+/* The fold: a hair of gold at the head and foot of the centre line, where the doors meet. */
+.invite-face::before,
+.invite-face::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  height: 22px;
+  translate: -0.5px 0;
+  pointer-events: none;
+}
+.invite-face::before {
+  top: 0;
+  background: linear-gradient(to bottom, var(--color-gold), transparent);
+}
+.invite-face::after {
+  bottom: 0;
+  background: linear-gradient(to top, var(--color-gold), transparent);
+}
+
+/* A slow glint of gold foil across the card now and then: an invitation to touch it. */
+@keyframes invite-glint {
+  0% {
+    transform: translateX(0) skewX(-14deg);
+  }
+  22%,
+  100% {
+    transform: translateX(560%) skewX(-14deg);
+  }
+}
+.invite-glint::after {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -40%;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, rgba(255, 244, 214, 0.5) 45%, rgba(255, 252, 240, 0.7) 50%, rgba(255, 244, 214, 0.5) 55%, transparent);
+  transform: translateX(0) skewX(-14deg);
+}
+.landing[data-ambient] .invite-glint::after {
+  animation: invite-glint 7s ease-in-out 400ms infinite;
+}
+
+/* The inside: warm paper, a glow as the doors part, and the veil's mark. */
+.invite-inside {
+  background:
+    radial-gradient(90% 70% at 50% 45%, #fffdf7, #f8efe0 80%),
+    #fbf4e8;
+}
+.invite-glow {
+  opacity: 0;
+  background: radial-gradient(60% 45% at 50% 44%, rgba(255, 232, 178, 0.75), rgba(255, 232, 178, 0) 100%);
+}
+.invite-mark {
+  opacity: 0;
+}
+@keyframes invite-mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.invite[data-open] .invite-glow {
+  animation: land-fade 900ms ease-out 150ms both;
+}
+.invite[data-open] .invite-mark {
+  animation: invite-mark-in 760ms var(--ease-soft) 140ms both;
+}
+
+/* Doors: one half of the front each, hinged at the card's outer edge; a paper back behind each. */
+.invite-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
+  animation-duration: var(--open-ms, 1300ms);
+  animation-timing-function: cubic-bezier(0.62, 0.02, 0.22, 1);
+  animation-fill-mode: both;
+}
+.invite-door-l {
+  left: 0;
+  transform-origin: 0 50%;
+  border-radius: 14px 0 0 14px;
+}
+.invite-door-r {
+  right: 0;
+  transform-origin: 100% 50%;
+  border-radius: 0 14px 14px 0;
+}
+/* The whole front, cut to the door's half. Its entrance has already played. */
+.invite-door-face {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  width: 200%;
+}
+.invite-door-l .invite-door-face {
+  left: 0;
+}
+.invite-door-r .invite-door-face {
+  right: 0;
+}
+.invite-door .land-in {
+  animation: none;
+}
+.invite-door-back {
+  background: #f7eddc;
+  box-shadow:
+    inset 0 0 0 9px #f7eddc,
+    inset 0 0 0 10px rgba(199, 154, 59, 0.5);
+}
+
+@keyframes door-l {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-172deg);
+  }
+}
+@keyframes door-r {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(172deg);
+  }
+}
+/* The back turns with the door, flipped to face the other way about the door's own middle. */
+@keyframes door-l-back {
+  from {
+    transform: rotateY(0deg) translateX(100%) rotateY(180deg);
+  }
+  to {
+    transform: rotateY(-172deg) translateX(100%) rotateY(180deg);
+  }
+}
+@keyframes door-r-back {
+  from {
+    transform: rotateY(0deg) translateX(-100%) rotateY(180deg);
+  }
+  to {
+    transform: rotateY(172deg) translateX(-100%) rotateY(180deg);
+  }
+}
+.invite-door-l.invite-door-front {
+  animation-name: door-l;
+}
+.invite-door-r.invite-door-front {
+  animation-name: door-r;
+  animation-delay: 40ms;
+}
+.invite-door-l.invite-door-back {
+  animation-name: door-l-back;
+}
+.invite-door-r.invite-door-back {
+  animation-name: door-r-back;
+  animation-delay: 40ms;
+}
+
+/* Light: a door darkens as it turns from the viewer, and brightens again as it lies open. */
+.invite-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation-duration: var(--open-ms, 1300ms);
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+.invite-door-l .invite-shade {
+  background: linear-gradient(to left, rgba(70, 42, 12, 0.34), rgba(70, 42, 12, 0.12));
+}
+.invite-door-r .invite-shade {
+  background: linear-gradient(to right, rgba(70, 42, 12, 0.34), rgba(70, 42, 12, 0.12));
+}
+@keyframes shade-front {
+  0% {
+    opacity: 0;
+  }
+  45%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes shade-back {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.2;
+  }
+}
+.invite-door-front .invite-shade {
+  animation-name: shade-front;
+}
+.invite-door-back .invite-shade {
+  animation-name: shade-back;
+}
+
+@media (min-width: 768px) {
+  .invite {
+    width: 420px;
+  }
+}
+@media (max-height: 640px) {
+  .invite-ganesh {
+    display: none;
   }
 }

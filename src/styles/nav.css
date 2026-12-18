@@ -1,0 +1,393 @@
+/* Floating controls + full-screen menu for /details (nav agent owns this file). */
+
+/*
+ * There is no header bar or bottom tab bar any more, so a jump only keeps clear of the notch.
+ * (Unlayered, so it beats the `html { scroll-padding-top }` rule in index.css's base layer.)
+ */
+html {
+  scroll-padding-top: calc(var(--safe-t) + 4px);
+}
+/* A section that received focus from a menu jump: no outline around the whole section. */
+main section[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* ------------------------------------------------------------------ */
+/*  The ivory disc (music, menu, close)                               */
+/* ------------------------------------------------------------------ */
+.orn-disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 9999px;
+  color: var(--color-rosewine);
+  background: rgba(251, 246, 238, 0.97);
+  box-shadow:
+    0 0 0 1px rgba(199, 154, 59, 0.6),
+    inset 0 0 0 3px rgba(251, 246, 238, 0.95),
+    inset 0 0 0 4px rgba(194, 154, 69, 0.3),
+    0 10px 24px -12px rgba(31, 74, 61, 0.55);
+  transition:
+    transform 300ms var(--ease-soft),
+    opacity 300ms var(--ease-soft);
+}
+.orn-disc:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.orn-disc:focus-visible {
+  outline-offset: 5px;
+  border-radius: 9999px;
+}
+@media (hover: hover) {
+  .orn-disc:not(:disabled):hover {
+    transform: scale(1.05);
+  }
+}
+.orn-disc:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+/* A lone music disc pinned to the corner (the landing page). */
+.orn-float {
+  position: fixed;
+  z-index: 40;
+  right: max(16px, calc(var(--safe-r) + 12px));
+  bottom: calc(16px + var(--safe-b));
+}
+
+/* ------------------------------------------------------------------ */
+/*  Details page: music + menu, strung on a fine gold thread          */
+/* ------------------------------------------------------------------ */
+.orn-cluster {
+  --orn-right: max(14px, calc(var(--safe-r) + 10px));
+  --orn-bottom: max(18px, calc(var(--safe-b) + 10px));
+  position: fixed;
+  z-index: 40;
+  right: var(--orn-right);
+  bottom: var(--orn-bottom);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 100%;
+  transition:
+    transform 520ms var(--ease-soft),
+    opacity 520ms var(--ease-soft);
+  animation: orn-in 700ms var(--ease-soft) 900ms backwards;
+}
+.orn-cluster .orn-disc:not(.orn-disc-lg) {
+  width: 44px;
+  height: 44px;
+}
+.orn-disc-lg {
+  width: 52px;
+  height: 52px;
+}
+.orn-thread {
+  display: block;
+  width: 1px;
+  height: 14px;
+  background: linear-gradient(to bottom, rgba(199, 154, 59, 0.15), rgba(199, 154, 59, 0.75), rgba(199, 154, 59, 0.15));
+}
+/* Scrolling down: the discs step back. Scrolling up or pausing brings them forward again. */
+.orn-cluster[data-quiet] {
+  transform: translateY(4px) scale(0.82);
+  opacity: 0.62;
+}
+.orn-cluster[data-quiet]:hover,
+.orn-cluster[data-quiet]:focus-within {
+  transform: none;
+  opacity: 1;
+}
+.orn-cluster[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 200ms;
+}
+@keyframes orn-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.9);
+  }
+}
+
+/* Reading progress: two half rings rotate into view around the menu disc (transform only). */
+.orn-progress {
+  position: absolute;
+  inset: -5px;
+  border-radius: 9999px;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(199, 154, 59, 0.16);
+}
+.orn-progress-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+}
+.orn-progress-r {
+  right: 0;
+}
+.orn-progress-l {
+  left: 0;
+}
+.orn-progress-arc {
+  position: absolute;
+  top: 0;
+  width: 200%;
+  height: 100%;
+  box-sizing: border-box;
+  border-radius: 9999px;
+  border: 1.5px solid transparent;
+  /* top + right borders: a half ring from 10:30 to 4:30, rotated into place by the component */
+  border-top-color: var(--color-gold);
+  border-right-color: var(--color-gold);
+}
+.orn-progress-r .orn-progress-arc {
+  right: 0;
+}
+.orn-progress-l .orn-progress-arc {
+  left: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Language chip at the top-right of the page (scrolls away)         */
+/* ------------------------------------------------------------------ */
+.page-lang {
+  position: absolute;
+  z-index: 30;
+  top: calc(var(--safe-t) + 12px);
+  right: max(12px, calc(var(--safe-r) + 12px));
+  animation: orn-fade 700ms var(--ease-soft) 600ms backwards;
+}
+@keyframes orn-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Desktop: section beads on a thread at the right edge              */
+/* ------------------------------------------------------------------ */
+.sec-rail {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .sec-rail {
+    display: block;
+    position: fixed;
+    z-index: 30;
+    right: max(14px, calc(var(--safe-r) + 10px));
+    top: 50%;
+    transform: translateY(-50%);
+    transition:
+      opacity 600ms var(--ease-soft),
+      transform 600ms var(--ease-soft);
+  }
+  .sec-rail[data-hidden] {
+    opacity: 0;
+    transform: translate(10px, -50%);
+    pointer-events: none;
+  }
+  .sec-rail ul {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .sec-rail-thread {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    right: 21.5px;
+    width: 1px;
+    background: linear-gradient(
+      to bottom,
+      rgba(199, 154, 59, 0),
+      rgba(199, 154, 59, 0.42) 18%,
+      rgba(199, 154, 59, 0.42) 82%,
+      rgba(199, 154, 59, 0)
+    );
+  }
+  .sec-rail-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 44px;
+    height: 30px;
+    padding-right: 18px;
+  }
+  .sec-rail-link:focus-visible {
+    outline-offset: 0;
+  }
+  .sec-rail-bead {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: var(--color-ivory);
+    box-shadow: 0 0 0 1px rgba(199, 154, 59, 0.85);
+    transition: transform 400ms var(--ease-soft);
+  }
+  .sec-rail-bead::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--color-rosewine);
+    opacity: 0;
+    transition: opacity 400ms var(--ease-soft);
+  }
+  .sec-rail-link:hover .sec-rail-bead {
+    transform: scale(1.25);
+  }
+  .sec-rail-link[aria-current] .sec-rail-bead {
+    transform: scale(1.4);
+  }
+  .sec-rail-link[aria-current] .sec-rail-bead::after {
+    opacity: 1;
+  }
+  .sec-rail-label {
+    position: absolute;
+    right: 40px;
+    top: 50%;
+    padding: 3px 14px;
+    white-space: nowrap;
+    border-radius: 9999px;
+    font-size: 14px;
+    color: var(--color-forest);
+    background: rgba(251, 246, 238, 0.97);
+    box-shadow:
+      0 0 0 1px rgba(199, 154, 59, 0.45),
+      0 10px 22px -14px rgba(31, 74, 61, 0.55);
+    opacity: 0;
+    transform: translate(8px, -50%);
+    transition:
+      opacity 280ms var(--ease-soft),
+      transform 280ms var(--ease-soft);
+    pointer-events: none;
+  }
+  .sec-rail-link:hover .sec-rail-label,
+  .sec-rail-link:focus-visible .sec-rail-label {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+  .sec-rail-link[aria-current] .sec-rail-label {
+    color: var(--color-rosewine);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Full-screen menu                                                  */
+/* ------------------------------------------------------------------ */
+.menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.menu-body {
+  position: relative;
+  display: flex;
+  min-height: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--safe-t) + clamp(20px, 4vh, 48px)) 24px calc(var(--safe-b) + clamp(76px, 9vh, 100px));
+  text-align: center;
+}
+.menu-mono {
+  display: block;
+  height: clamp(56px, 10vh, 100px);
+  width: auto;
+}
+.menu-garland {
+  width: clamp(104px, 24vw, 210px);
+  height: clamp(180px, 34vh, 330px);
+}
+.menu-garland-r {
+  display: none;
+  width: clamp(76px, 13vw, 150px);
+  height: clamp(150px, 26vh, 250px);
+}
+@media (min-width: 640px) {
+  .menu-garland-r {
+    display: block;
+  }
+}
+.menu-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  padding: 1px 10px;
+  font-size: clamp(19px, 2.75vh, 28px);
+  line-height: 1.7;
+  color: rgba(31, 74, 61, 0.86);
+  transition: color 250ms var(--ease-soft);
+}
+.menu-link-en {
+  font-size: clamp(22px, 3.25vh, 32px);
+  line-height: 1.3;
+}
+.menu-link:hover,
+.menu-link[data-on] {
+  color: var(--color-rosewine);
+}
+.menu-link:focus-visible {
+  outline-offset: 2px;
+}
+.menu-mark {
+  display: block;
+  width: 6px;
+  height: 6px;
+  flex: none;
+  background: var(--color-gold);
+  opacity: 0;
+  transform: rotate(45deg) scale(0.2);
+  transition:
+    opacity 300ms var(--ease-soft),
+    transform 300ms var(--ease-soft);
+}
+.menu-link:hover .menu-mark {
+  opacity: 0.55;
+  transform: rotate(45deg) scale(0.75);
+}
+.menu-link[data-on] .menu-mark {
+  opacity: 1;
+  transform: rotate(45deg) scale(1);
+}
+/* The close disc sits exactly where the menu disc was. */
+.menu-close {
+  position: fixed;
+  z-index: 2;
+  display: block;
+  border-radius: 9999px;
+  right: max(14px, calc(var(--safe-r) + 10px));
+  bottom: max(18px, calc(var(--safe-b) + 10px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orn-cluster,
+  .page-lang {
+    animation: none;
+  }
+  .orn-cluster,
+  .orn-cluster[data-quiet] {
+    transform: none;
+  }
+  .sec-rail,
+  .sec-rail[data-hidden] {
+    transform: translateY(-50%);
+  }
+}

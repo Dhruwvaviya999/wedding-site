@@ -1,0 +1,587 @@
+@import 'tailwindcss';
+@import './landing.css';
+@import './details-top.css';
+@import './details-bottom.css';
+@import './print.css';
+@import './nav.css';
+
+/*
+ * Hind Vadodara has no Gujarati digits (૦-૯). This face fills in only those ten
+ * characters from Noto Serif Gujarati, the body font that every Gujarati page already
+ * loads, so the digits cost no extra download and never fall back to a system font.
+ */
+@font-face {
+  font-family: 'Gujarati Digits';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../../node_modules/@fontsource/noto-serif-gujarati/files/noto-serif-gujarati-gujarati-400-normal.woff2') format('woff2');
+  unicode-range: U+0AE6-0AEF;
+}
+@font-face {
+  font-family: 'Gujarati Digits';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../../node_modules/@fontsource/noto-serif-gujarati/files/noto-serif-gujarati-gujarati-600-normal.woff2') format('woff2');
+  unicode-range: U+0AE6-0AEF;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Design tokens                                                     */
+/* ------------------------------------------------------------------ */
+@theme {
+  --color-blush: #f4d9d4;
+  --color-rose: #e9b7b0;
+  --color-cream: #fff7ee;
+  --color-maroon: #7f1734;
+  --color-wine: #3e0c1c;
+  --color-gold: #c79a3b;
+  --color-gold-soft: #e6c877;
+  --color-teal: #0e6b6b;
+  --color-peacock: #1d4e89;
+  --color-marigold: #f2a007;
+  /* Text on cream; gold-deep passes 4.5:1 on cream for small text. */
+  --color-ink: #2b0a15;
+  --color-gold-deep: #85631a;
+  --color-leaf: #2f6b4f;
+
+  /* Watercolour theme (sage, ivory, blush). */
+  --color-ivory: #fbf6ee;
+  --color-sage: #9cc4b3;
+  --color-sage-soft: #dcebe3;
+  --color-sage-deep: #5e9784;
+  --color-forest: #1f4a3d;
+  --color-petal: #eca1b4;
+  --color-rosewine: #8a1c3c;
+
+  --ease-soft: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --ease-page: cubic-bezier(0.645, 0.045, 0.355, 1);
+
+  --breakpoint-xs: 400px;
+}
+
+/* Font families switch with the active language (html[lang]). */
+@theme inline {
+  --font-display: var(--ff-display);
+  --font-body: var(--ff-body);
+  --font-ui: var(--ff-ui);
+  --font-script: var(--ff-script);
+  --font-latin: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: var(--ff-ui);
+  --font-serif: var(--ff-body);
+}
+
+:root {
+  --ff-display: 'Noto Serif Gujarati', 'Cormorant Garamond', Georgia, serif;
+  --ff-body: 'Noto Serif Gujarati', 'Cormorant Garamond', Georgia, serif;
+  --ff-ui: 'Hind Vadodara', 'Gujarati Digits', 'Hind', system-ui, sans-serif;
+  --ff-script: 'Great Vibes', 'Noto Serif Gujarati', cursive;
+  --lh-body: 1.75;
+  --lh-display: 1.7;
+
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+:lang(gu) {
+  --ff-display: 'Noto Serif Gujarati', 'Cormorant Garamond', Georgia, serif;
+  --ff-body: 'Noto Serif Gujarati', 'Cormorant Garamond', Georgia, serif;
+  --ff-ui: 'Hind Vadodara', 'Gujarati Digits', 'Hind', system-ui, sans-serif;
+  --ff-script: 'Great Vibes', 'Noto Serif Gujarati', cursive;
+  --lh-body: 1.75;
+  --lh-display: 1.7;
+  --fs-k: 1;
+}
+
+:lang(hi) {
+  --ff-display: 'Noto Serif Devanagari', 'Cormorant Garamond', Georgia, serif;
+  --ff-body: 'Noto Serif Devanagari', 'Cormorant Garamond', Georgia, serif;
+  --ff-ui: 'Hind', system-ui, sans-serif;
+  --ff-script: 'Great Vibes', 'Noto Serif Devanagari', cursive;
+}
+
+:lang(en) {
+  --ff-display: 'Cormorant Garamond', Georgia, serif;
+  --ff-body: 'Cormorant Garamond', Georgia, serif;
+  --ff-ui: 'Hind', system-ui, sans-serif;
+  --ff-script: 'Great Vibes', 'Cormorant Garamond', cursive;
+  --lh-body: 1.55;
+  --lh-display: 1.25;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Base                                                              */
+/* ------------------------------------------------------------------ */
+@layer base {
+  html {
+    background: var(--color-ivory);
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: calc(var(--safe-t) + 4px);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: var(--ff-body);
+    line-height: var(--lh-body);
+    color: var(--color-ink);
+    background: var(--color-ivory);
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: lining-nums;
+  }
+
+  /* English body copy reads better a touch larger in Cormorant. */
+  :root:lang(en) body {
+    font-size: 1.0625rem;
+  }
+
+  /* A subtree in another language (e.g. the print page) picks up that language's fonts. */
+  [lang] {
+    font-family: var(--ff-body);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--ff-display);
+    font-weight: 400;
+    line-height: var(--lh-display);
+  }
+
+  /* Indic scripts: never track or uppercase; keep generous leading so matras never clip. */
+  :lang(gu),
+  :lang(hi) {
+    letter-spacing: normal !important;
+    text-transform: none !important;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+
+  ::selection {
+    background: var(--color-gold-soft);
+    color: var(--color-wine);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Reusable pieces                                                   */
+/* ------------------------------------------------------------------ */
+@layer components {
+  /* Display headings: semibold serif in Gujarati / Hindi, medium Cormorant in English. */
+  .font-display {
+    font-weight: 600;
+  }
+  .font-display:lang(en) {
+    font-weight: 500;
+  }
+
+  /* Letter-spaced capitals, but only for English text. */
+  .caps:lang(en) {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+  }
+
+  .font-ui {
+    line-height: 1.5;
+  }
+  :lang(gu) .font-ui,
+  :lang(hi) .font-ui {
+    line-height: 1.7;
+  }
+
+  /* Ivory paper (the watercolour washes are separate: .wash-a, .wash-b, .wash-c). */
+  .paper {
+    background-color: var(--color-ivory);
+  }
+
+  /*
+   * Watercolour grounds: soft sage / mint / blush washes in different corners.
+   * Use one per section and alternate them so the page never repeats.
+   */
+  .wash-a,
+  .wash-b,
+  .wash-c {
+    background-color: var(--color-ivory);
+    background-repeat: no-repeat;
+  }
+  .wash-a {
+    background-image: url('../assets/wash/wash-mint.webp'), url('../assets/wash/wash-sage.webp');
+    background-position:
+      left -26vmax top -24vmax,
+      right -30vmax bottom -34vmax;
+    background-size: 68vmax, 84vmax;
+  }
+  .wash-b {
+    background-image: url('../assets/wash/wash-sage.webp'), url('../assets/wash/wash-blush.webp');
+    background-position:
+      right -30vmax top -28vmax,
+      left -14vmax bottom -16vmax;
+    background-size: 74vmax, 44vmax;
+  }
+  .wash-c {
+    background-image: url('../assets/wash/wash-mint.webp'), url('../assets/wash/wash-mint.webp');
+    background-position:
+      left -30vmax bottom -30vmax,
+      right -34vmax top -30vmax;
+    background-size: 70vmax, 60vmax;
+  }
+
+  /* Letter-spaced small capitals for Latin labels (never applied to Gujarati / Hindi). */
+  .caps-spaced:lang(en),
+  .caps-spaced[lang='en'] {
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+  }
+
+  /* Bandhani dot clusters (tie-dye) on dark grounds. */
+  .bandhani {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg fill='%23f4d9d4' fill-opacity='.38'%3E%3Ccircle cx='11' cy='7.6' r='1.3'/%3E%3Ccircle cx='11' cy='14.4' r='1.3'/%3E%3Ccircle cx='7.6' cy='11' r='1.3'/%3E%3Ccircle cx='14.4' cy='11' r='1.3'/%3E%3C/g%3E%3Ccircle cx='0' cy='0' r='1' fill='%23e6c877' fill-opacity='.5'/%3E%3Ccircle cx='22' cy='22' r='1' fill='%23e6c877' fill-opacity='.5'/%3E%3C/svg%3E");
+    background-size: 22px 22px;
+  }
+
+  /* Folded ribbon banner (used for dates). */
+  .ribbon {
+    position: relative;
+    display: inline-block;
+    z-index: 0;
+    color: var(--color-cream);
+    background: linear-gradient(180deg, #93203f, var(--color-maroon));
+    box-shadow:
+      inset 0 0 0 1px rgba(230, 200, 119, 0.85),
+      inset 0 0 0 3px var(--color-maroon),
+      inset 0 0 0 4px rgba(230, 200, 119, 0.5);
+    padding: 0.32em 1.5em;
+    white-space: nowrap;
+  }
+  .ribbon::before,
+  .ribbon::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 0.38em;
+    bottom: -0.38em;
+    width: 1.3em;
+    background: var(--color-wine);
+  }
+  .ribbon::before {
+    left: -0.9em;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 38% 50%);
+  }
+  .ribbon::after {
+    right: -0.9em;
+    clip-path: polygon(0 0, 100% 0, 62% 50%, 100% 100%, 0 100%);
+  }
+
+  /* Primary button: fine gold outline on ivory, wine text (the invitation's main action). */
+  .btn-gold {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    min-height: 48px;
+    padding: 0.6em 1.8em;
+    border-radius: 4px;
+    font-family: var(--ff-display);
+    font-weight: 500;
+    font-size: 1.05em;
+    color: var(--color-rosewine);
+    background: rgba(255, 252, 246, 0.7);
+    border: 1px solid var(--color-gold);
+    box-shadow: inset 0 0 0 3px rgba(255, 252, 246, 0.7), inset 0 0 0 4px rgba(194, 154, 69, 0.35);
+    transition:
+      background-color 250ms var(--ease-soft),
+      color 250ms var(--ease-soft),
+      transform 200ms var(--ease-soft);
+  }
+  .btn-gold:hover {
+    background: var(--color-rosewine);
+    color: var(--color-ivory);
+  }
+  .btn-gold:active {
+    transform: translateY(1px);
+  }
+
+  /* Solid button (forms, calls). */
+  .btn-maroon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55em;
+    min-height: 48px;
+    padding: 0.55em 1.5em;
+    border-radius: 4px;
+    font-family: var(--ff-ui);
+    font-weight: 600;
+    color: var(--color-ivory);
+    background: var(--color-rosewine);
+    box-shadow: 0 10px 24px -14px rgba(138, 28, 60, 0.7);
+    transition:
+      transform 200ms var(--ease-soft),
+      background-color 200ms;
+  }
+  .btn-maroon:hover {
+    background: #74152f;
+  }
+  .btn-maroon:active {
+    transform: translateY(1px);
+  }
+
+  /* Outline button. */
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    min-height: 44px;
+    padding: 0.45em 1.2em;
+    border-radius: 4px;
+    font-family: var(--ff-ui);
+    font-weight: 500;
+    border: 1px solid currentColor;
+    transition:
+      background-color 200ms,
+      color 200ms;
+  }
+
+  .section-pad {
+    padding-block: clamp(4rem, 10vw, 7rem);
+    padding-inline: max(1.25rem, var(--safe-l), var(--safe-r));
+  }
+
+  /* Text that should flow like a poem. */
+  .poem-line {
+    text-wrap: balance;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Motion                                                            */
+/* ------------------------------------------------------------------ */
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes swing {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes flicker {
+  0%,
+  100% {
+    transform: scale(1, 1) skewX(0deg);
+    opacity: 1;
+  }
+  20% {
+    transform: scale(0.96, 1.06) skewX(1.5deg);
+    opacity: 0.94;
+  }
+  45% {
+    transform: scale(1.03, 0.97) skewX(-1deg);
+    opacity: 1;
+  }
+  70% {
+    transform: scale(0.98, 1.04) skewX(1deg);
+    opacity: 0.92;
+  }
+}
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift, 30px), 108vh, 0) rotate(var(--spin, 540deg));
+    opacity: 0.9;
+  }
+}
+@keyframes bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.anim-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 5s ease-in-out infinite;
+}
+.anim-swing {
+  transform-origin: 50% 0;
+  animation: swing 4.2s ease-in-out infinite;
+}
+.anim-flicker {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flicker 1.8s ease-in-out infinite;
+}
+.anim-glow {
+  animation: glow 2.6s ease-in-out infinite;
+}
+
+/* Jasmine strings: a slow pendulum from the top (transform only). */
+.anim-garland {
+  transform-origin: 50% 0;
+  animation: garland 6s ease-in-out infinite;
+}
+@keyframes garland {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+
+/* Rose petals drifting down (see components/Petals.tsx: FloatingPetals). */
+@keyframes petal-drift {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(var(--drift, 30px), 50vh, 0) rotate(160deg);
+  }
+  92% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(calc(var(--drift, 30px) * -0.6), 108vh, 0) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Print (the /print route)                                          */
+/* ------------------------------------------------------------------ */
+@page {
+  size: 210mm 210mm;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Print page (/print): square 210 mm pages                          */
+.print-page {
+  position: relative;
+  width: min(210mm, 94vw);
+  aspect-ratio: 1 / 1;
+  margin: 24px auto 0;
+  overflow: hidden;
+  container-type: size;
+  background: var(--color-cream);
+  box-shadow: 0 24px 44px -26px rgba(0, 0, 0, 0.55);
+}
+
+@media print {
+  .print-page {
+    width: 210mm;
+    height: 210mm;
+    margin: 0;
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+  }
+  .print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+  /* Drop the raster paper grain in print: keeps the PDF small and crisp. */
+  .paper {
+    background-image: radial-gradient(120% 80% at 50% 0%, rgba(244, 217, 212, 0.35), transparent 60%) !important;
+  }
+}

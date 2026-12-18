@@ -1,0 +1,92 @@
+/* details-top styles (hero, invitation, dates, families). Plain CSS; Tailwind utilities are preferred in components. */
+
+/* Hero: the text column is exactly one screen tall on phones and tablets (svh where supported). */
+.hero-first {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+@media (min-width: 1024px) {
+  .hero-first {
+    min-height: 0;
+  }
+}
+
+/* Hero painting (optional file): melts into the paper instead of ending in a hard edge. */
+.hero-art-img {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 86%, transparent 100%);
+}
+@media (min-width: 1024px) {
+  .hero-art-img {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 26%), linear-gradient(to top, transparent 0, #000 12%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 0, #000 26%), linear-gradient(to top, transparent 0, #000 12%);
+    mask-composite: intersect;
+  }
+}
+
+/* Scroll cue: a short gold bead runs down a faint line (transform + opacity only). */
+.scroll-cue-bead {
+  animation: cue-run 2.6s var(--ease-soft) infinite;
+}
+@keyframes cue-run {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(2.9rem);
+    opacity: 0;
+  }
+}
+
+/* Mini calendar (Dates): fixed-width digits so the grid never shifts. */
+.cal-num {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Countdown digits keep their width while ticking. */
+.tick-num {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/*
+ * Soft section edges: each section's watercolour wash melts into plain ivory at its top
+ * (.fade-t) and bottom (.fade-b), so no hard seam shows where two sections meet.
+ * The fades sit above the section background and below its content.
+ */
+.fade-t,
+.fade-b {
+  position: relative;
+  isolation: isolate;
+}
+.fade-t::before,
+.fade-b::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  height: clamp(4.5rem, 14vw, 10rem);
+  pointer-events: none;
+}
+.fade-t::before {
+  top: 0;
+  background: linear-gradient(to bottom, var(--color-ivory) 8%, rgb(251 246 238 / 0));
+}
+.fade-b::after {
+  bottom: 0;
+  background: linear-gradient(to top, var(--color-ivory) 8%, rgb(251 246 238 / 0));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue-bead {
+    animation: none;
+    transform: translateY(1.1rem);
+    opacity: 1;
+  }
+}

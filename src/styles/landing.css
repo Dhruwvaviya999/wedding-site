@@ -1,0 +1,253 @@
+/* Landing (route "/") and the ivory page veil. Plain CSS; Tailwind utilities are preferred in components. */
+
+/* ------------------------------------------------------------------ */
+/*  Entrance: transform + opacity only, run once on mount             */
+/* ------------------------------------------------------------------ */
+@keyframes land-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes land-drop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -9%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes land-bloom {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6%, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes land-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.land-in {
+  animation: land-rise 900ms var(--ease-soft) var(--d, 0ms) both;
+}
+.land-drop {
+  transform-origin: 0 0;
+  animation: land-drop 1500ms var(--ease-soft) both;
+}
+.land-bloom {
+  transform-origin: 100% 100%;
+  animation: land-bloom 1600ms var(--ease-soft) 150ms both;
+}
+
+/* Ambient motion (garland sway) waits for load + idle, like the old card (see useWarm). */
+.landing:not([data-ambient]) .anim-garland {
+  animation-play-state: paused;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Drifting petals (components/Petals.tsx: FloatingPetals)            */
+/* ------------------------------------------------------------------ */
+.petal-layer {
+  animation: land-fade 2400ms ease-out both;
+}
+/* A slow tumble on the inner element, so the fall and the flutter don't fight over transform. */
+@keyframes petal-flutter {
+  0%,
+  100% {
+    transform: rotate3d(1, 0.35, 0, 0deg);
+  }
+  50% {
+    transform: rotate3d(1, 0.35, 0, 64deg);
+  }
+}
+.petal-flutter {
+  animation: petal-flutter 3.4s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/*  CTA                                                               */
+/* ------------------------------------------------------------------ */
+.land-cta .land-arrow {
+  transition: transform 250ms var(--ease-soft);
+}
+.land-cta:hover .land-arrow,
+.land-cta:focus-visible .land-arrow {
+  transform: translate(2px, -2px);
+}
+
+/* Type scale: follows the smaller of width and height, so short wide screens stay in proportion. */
+.land-names {
+  font-size: clamp(21px, min(6.2vw, 3.9vh), 40px);
+}
+.land-tag {
+  font-size: clamp(18px, min(5vw, 2.9vh), 28px);
+}
+.land-date {
+  font-size: clamp(25px, min(7.4vw, 4.4vh), 46px);
+}
+
+/* Old-style figures, as engraved on a printed card. */
+.figures-old {
+  font-variant-numeric: oldstyle-nums proportional-nums;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Page veil (components/Curtain.tsx)                                */
+/* ------------------------------------------------------------------ */
+/* The veil is mounted only while in use, so it runs on keyframes (transitions don't fire on mount). */
+@keyframes veil-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes veil-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes veil-mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes veil-mark-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+.veil[data-phase='cover'] {
+  animation: veil-in var(--veil-in, 520ms) var(--ease-soft) both;
+}
+.veil[data-phase='reveal'] {
+  animation: veil-out var(--veil-out, 650ms) ease-in-out both;
+}
+.veil[data-phase='cover'] .veil-mark {
+  animation: veil-mark-in 700ms var(--ease-soft) 60ms both;
+}
+.veil[data-phase='reveal'] .veil-mark {
+  animation: veil-mark-out 420ms ease-in both;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Landing layout                                                    */
+/* ------------------------------------------------------------------ */
+.land-col {
+  padding-top: max(64px, calc(var(--safe-t) + 56px));
+  /* Phones: lift the column clear of the lotus in the bottom-right corner. */
+  padding-bottom: max(17vh, calc(var(--safe-b) + 96px));
+}
+
+/* Corners. The garland's strings scale with the box width (GarlandCorner). */
+.land-garland-l {
+  width: min(50vw, 330px);
+  height: 46vh;
+}
+.land-garland-r {
+  width: min(18vw, 220px);
+  height: 34vh;
+  transform-origin: 100% 0;
+}
+.land-lotus {
+  right: -9vw;
+  bottom: -1.5vh;
+  width: min(54vw, 28vh, 330px);
+}
+.land-sprig {
+  width: min(18vw, 12vh, 110px);
+  height: min(28vw, 18vh, 170px);
+}
+
+.land-lang {
+  right: 0;
+  padding-top: max(12px, var(--safe-t));
+  padding-right: max(12px, var(--safe-r));
+}
+
+/* Short phones (e.g. 360 x 640): keep the button clear of the lotus ring; the page may scroll a little. */
+@media (max-width: 767px) and (max-height: 720px) {
+  .land-col {
+    padding-top: max(72px, calc(var(--safe-t) + 60px));
+    padding-bottom: max(27vh, calc(var(--safe-b) + 160px));
+  }
+  .land-lotus {
+    width: min(48vw, 25vh, 330px);
+  }
+  /* Shorter strings, so the longest bell stays above the names. */
+  .land-garland-l {
+    width: min(42vw, 330px);
+  }
+}
+
+@media (min-width: 768px) {
+  .land-col {
+    padding-top: max(72px, calc(var(--safe-t) + 56px));
+    padding-bottom: max(56px, calc(var(--safe-b) + 40px));
+  }
+  .land-garland-l {
+    width: min(30vw, 330px);
+  }
+  .land-lotus {
+    right: -6vw;
+    width: min(36vw, 50vh, 460px);
+  }
+  .land-sprig {
+    width: min(8vw, 14vh, 130px);
+    height: min(12vw, 21vh, 200px);
+  }
+  /* Sit just inside the right-hand garland rather than on top of its leaves. */
+  .land-lang {
+    right: calc(min(18vw, 220px) + 4px);
+  }
+}
+@media (min-width: 1024px) {
+  .land-garland-l {
+    width: min(26vw, 340px);
+  }
+}
+@media (min-width: 1280px) {
+  .land-lotus {
+    right: -2vw;
+  }
+}
+/* Big screens: the strings are capped in width, so grow the whole corner instead (the `scale`
+   property composes with the entrance transform). */
+@media (min-width: 1600px) and (min-height: 860px) {
+  .land-garland-l,
+  .land-garland-r {
+    scale: 1.25;
+  }
+  .land-lang {
+    right: calc(220px * 1.25 + 4px);
+  }
+}

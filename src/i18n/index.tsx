@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { wedding, type L10n, type Lang } from '../data/wedding';
 import { KEYS, local } from '../lib/storage';
 import { en } from './en';
@@ -80,11 +81,50 @@ function initialLang(): Lang {
   return isLang(saved) ? saved : 'gu';
 }
 
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (update: () => void | Promise<void>) => { finished: Promise<void> };
+};
+
+const FALLBACK_FADE_MS = 480;
+
+/**
+ * Re-renders in the new language behind a soft crossfade of the whole page.
+ * Uses the View Transitions API where available, else a short CSS fade on <body>
+ * (see `html.lang-fade` in index.css). Skipped when the guest prefers reduced motion.
+ */
+function switchWithAnimation(update: () => void) {
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) {
+    update();
+    return;
+  }
+  const doc = document as ViewTransitionDocument;
+  if (typeof doc.startViewTransition === 'function') {
+    try {
+      doc.startViewTransition(() => {
+        // The DOM must change synchronously inside the callback for the snapshot to be taken.
+        flushSync(update);
+      });
+      return;
+    } catch {
+      /* fall through to the CSS fade */
+    }
+  }
+  const root = document.documentElement;
+  root.classList.remove('lang-fade');
+  void root.offsetWidth; // restart the animation if it is already running
+  update();
+  root.classList.add('lang-fade');
+  window.setTimeout(() => root.classList.remove('lang-fade'), FALLBACK_FADE_MS + 50);
+}
+
 export function I18nProvider({ children, forced }: { children: ReactNode; forced?: Lang }) {
   const [lang, setLangState] = useState<Lang>(() => forced ?? initialLang());
+  const langRef = useRef(lang);
 
   const setLang = useCallback((l: Lang) => {
-    setLangState(l);
+    if (l !== langRef.current) switchWithAnimation(() => setLangState(l));
+    langRef.current = l;
     local.set(KEYS.lang, l);
     // Keep a ?lang= in the address bar in step, so a refresh does not undo the choice.
     try {

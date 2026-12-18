@@ -37,6 +37,7 @@ export const en: Dict = {
       families: 'Two Families',
       events: 'Celebrations',
       venue: 'Venue',
+      mameru: 'Mameru',
       blessings: 'Blessings',
       family: 'With Love From',
       gallery: 'Moments',
@@ -77,6 +78,7 @@ export const en: Dict = {
   events: {
     heading: 'The Celebrations',
     subheading: 'Two days of rituals, music and blessings',
+    tapDay: 'Click here',
     venue: 'Venue',
     addToCalendar: 'Add to calendar',
     google: 'Google Calendar',
@@ -88,7 +90,6 @@ export const en: Dict = {
     heading: 'The Venue',
     subheading: 'We look forward to welcoming you',
     openInMaps: 'Open in Google Maps',
-    day1Heading: "Tuesday's rituals",
     mapTitle: (place) => `Map of ${place}`,
     loadingMap: 'Loading map…',
     address: 'Address',

@@ -10,7 +10,6 @@ import { useMusic } from '../lib/music';
 import { prefetchDetails } from '../routes';
 import { usePageTransition, VeilMark } from './Curtain';
 import { LanguageSwitch } from './LanguageSwitch';
-import { MusicToggle } from './MusicToggle';
 import { FloatingPetals } from './Petals';
 
 /**
@@ -258,7 +257,6 @@ export function Landing() {
         </div>
       </div>
 
-      <MusicToggle />
     </main>
   );
 }

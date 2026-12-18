@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BlessingsSection } from '../components/details/BlessingsSection';
 import { FloatingControls, MenuOverlay, PageLanguageChip, SectionRail } from '../components/details/Chrome';
 import { ContactSection } from '../components/details/ContactSection';
@@ -9,6 +9,7 @@ import { FamilyListSection } from '../components/details/FamilyListSection';
 import { Footer } from '../components/details/Footer';
 import { GallerySection } from '../components/details/GallerySection';
 import { Hero } from '../components/details/Hero';
+import { MameruSection } from '../components/details/MameruSection';
 import { PoemSection } from '../components/details/PoemSection';
 import { VenueSection } from '../components/details/VenueSection';
 import { wedding } from '../data/wedding';
@@ -16,6 +17,7 @@ import { useScrollSpy } from '../hooks/useScrollSpy';
 import { useShareInvite } from '../hooks/useShareInvite';
 import type { SectionId } from '../i18n/types';
 import { readGuest } from '../lib/guest';
+import { useMusic } from '../lib/music';
 
 const showList = (n: number) => n > 0 || import.meta.env.DEV;
 
@@ -26,6 +28,14 @@ export default function DetailsPage() {
   const menuRef = useRef<HTMLButtonElement>(null);
   const share = useShareInvite();
 
+  // Music is heard only on this route: fade in on arrival, fade out on leaving.
+  const music = useMusic();
+  useEffect(() => {
+    music.enter();
+    return () => music.leave();
+    // Mount/unmount only: enter and leave are stable callbacks from the provider.
+  }, []);
+
   const sections = useMemo<SectionId[]>(
     () => [
       'hero',
@@ -33,10 +43,11 @@ export default function DetailsPage() {
       'dates',
       'families',
       'events',
-      'venue',
+      ...(wedding.mameru.length > 0 ? (['mameru'] as const) : []),
       ...(showList(wedding.blessings.length) ? (['blessings'] as const) : []),
       ...(showList(wedding.familyList.length) ? (['family'] as const) : []),
       ...(wedding.gallery.length > 0 ? (['gallery'] as const) : []),
+      'venue',
       'contact',
     ],
     [],
@@ -58,10 +69,11 @@ export default function DetailsPage() {
         <DatesSection />
         <FamiliesSection />
         <EventsSection />
-        <VenueSection />
+        <MameruSection />
         <BlessingsSection />
         <FamilyListSection />
         <GallerySection />
+        <VenueSection />
         <ContactSection />
       </main>
       <Footer />

@@ -84,6 +84,15 @@ export interface Person {
   name: L10n;
 }
 
+/** A short piece from the card: a heading, its lines (verse or names) and, optionally, who it is from. */
+export interface CardPiece {
+  id: string;
+  title: L10n;
+  lines: L10nLines;
+  /** e.g. the children's names under "મીઠો ટહુકો". */
+  signature?: L10n;
+}
+
 export interface Family {
   surname: L10n;
   father: L10n;
@@ -115,8 +124,11 @@ export interface WeddingConfig {
   days: Day[];
   inviter: { name: L10n; address: L10n; phones: string[] };
   poem: L10nLines;
+  /** મામેરૂ: pieces from the card's maternal-family page, shown above the blessings. */
+  mameru: CardPiece[];
   blessings: L10n[];
-  familyList: L10n[];
+  /** `startsColumn` forces a name to begin the second column on wide screens (keeps a pair together). */
+  familyList: (L10n & { startsColumn?: boolean })[];
   gallery: string[];
   music: { src: string };
   art: { krishnaRadha: string };
@@ -132,9 +144,9 @@ const venues: Record<Venue['id'], Venue> = {
       en: 'Where the celebrations begin',
     },
     name: {
-      gu: 'નિવાસસ્થાન, સત્યમ ઓરનેટ',
-      hi: 'निवास स्थान, सत्यम ऑर्नेट',
-      en: 'Family residence, Satyam Ornate',
+      gu: 'શ્રી લેવા પાટીદાર સમાજ હોલ',
+      hi: 'श्री लेवा पाटीदार समाज हॉल',
+      en: 'Shri Leva Patidar Samaj Hall',
     },
     address: {
       gu: 'રૂમ નં. ૮૦૧, સત્યમ ઓરનેટ, પ્લોટ નં. ૧૧૭, સેક્ટર ૮એ, ઐરોલી, નવી મુંબઈ',
@@ -373,7 +385,7 @@ export const wedding: WeddingConfig = {
       en: 'Smt. Parvatiben Devrajbhai Dubariya',
     },
     village: { gu: 'દેસલપર (કચ્છ)', hi: 'देसलपर (कच्छ)', en: 'Desalpar, Kutch' },
-    residence: { gu: 'ડોંબિવલી', hi: 'डोंबिवली', en: 'Dombivli' },
+    residence: { gu: 'ડોંબિવલી, મુંબઈ', hi: 'डोंबिवली, मुंबई', en: 'Dombivli, Mumbai' },
   },
 
   kuldevi: {
@@ -416,12 +428,12 @@ export const wedding: WeddingConfig = {
       en: 'With the blessings of Lord Ganesh and our Kuldevi, we joyfully invite you to the wedding of',
     },
     brideParentage: {
-      gu: 'શ્રી વાલજીભાઈ રવજીભાઈ હનાત તથા સૌ. ગંગાબેનની સુપુત્રી',
+      gu: 'અ.સૌ. ગંગાબેન વાલજીભાઈ રવજીભાઈ હનાત ની સુપુત્રી',
       hi: 'श्री वालजीभाई रवजीभाई हनात एवं श्रीमती गंगाबेन की सुपुत्री',
       en: 'Daughter of Shri Valjibhai Ravjibhai Hanat & Smt. Gangaben Hanat',
     },
     groomParentage: {
-      gu: 'શ્રી દેવરાજભાઈ ખીમજીભાઈ દુબરિયા તથા સૌ. પાર્વતીબેનના સુપુત્ર',
+      gu: 'અ.સૌ. પાર્વતીબેન દેવરાજભાઈ ખીમજીભાઈ દુબરીયા ના સુપુત્ર',
       hi: 'श्री देवराजभाई खीमजीभाई दुबरिया एवं श्रीमती पार्वतीबेन के सुपुत्र',
       en: 'Son of Shri Devrajbhai Khimjibhai Dubariya & Smt. Parvatiben Dubariya',
     },
@@ -481,6 +493,117 @@ export const wedding: WeddingConfig = {
     ],
   },
 
+  /**
+   * મામેરૂ: the bride's maternal family (Vaviya parivar, Rapar) page of the card, as printed:
+   * the welcome verse, who brings the mameru, and the children's "sweet call".
+   */
+  mameru: [
+    {
+      id: 'nivedan',
+      title: { gu: 'નમ્ર નિવેદન', hi: 'नम्र निवेदन', en: 'A Humble Request' },
+      lines: {
+        gu: [
+          'પ્રેમથી આવનાર ને બહાના નથી હોતા, જીંદગીમાં હમેશા આવા ટાણા નથી હોતા,',
+          'પોતાના હોય એને તેડા નથી હોતા, આવા સબંધોના કદી છેટા નથી હોતા,',
+          'જો...જો... મારી બેનના લગ્નમાં આવવાનું ભુલાય નહી.',
+        ],
+        hi: [
+          'प्रेम से आने वालों के बहाने नहीं होते, ज़िंदगी में हमेशा ऐसे मौके नहीं होते,',
+          'जो अपने हों उन्हें न्योते नहीं होते, ऐसे रिश्तों में कभी दूरी नहीं होती,',
+          'देखो... देखो... मेरी बहन की शादी में आना भूल न जाना।',
+        ],
+        en: [
+          'Those who come with love need no excuse; life does not bring such occasions every day,',
+          'those who are our own need no invitation; such bonds never know distance.',
+          "Mind you... mind you... don't forget to come to my sister's wedding!",
+        ],
+      },
+      signature: { gu: 'નિકીતા, સોનલ, ભાવેશ, રાકેશ, ધ્રુવ, જૈની', hi: 'निकीता, सोनल, भावेश, राकेश, ध्रुव, जैनी', en: 'Nikita, Sonal, Bhavesh, Rakesh, Dhruv, Jaini' },
+    },
+    {
+      id: 'vadhamana',
+      title: { gu: 'ઓસવાળના વધામણા', hi: 'ओसवाळ के वधामणा', en: 'The Osval Welcome' },
+      lines: {
+        gu: [
+          'ઢોલ ઢબુક્યા મમતાના, ને વાગ્યા શરણાયુંના સુર,',
+          'ઉંચે મેડીયે શ્રી ઉતર્યા ના મોસાડીયા રે લોલ...',
+          'આવો ને જોવા જઈએ... આવો સંગાથે રે લોલ...',
+          'ઢોલ શરણાયુંના સુરે લાવશે રૂડું મામેરૂ વાવીયા પરિવાર,',
+          'નાચતા ગાતા આવશે ને રૂડું મામેરૂ હોંશે થી હનાત પરિવાર વધાવશો.',
+        ],
+        hi: [
+          'ममता के ढोल ढबके, और बजे शहनाइयों के सुर,',
+          'ऊँची मेड़ी पर श्री पधारे मोसालिये रे लोल...',
+          'आओ न देखने चलें... आओ संग-साथ रे लोल...',
+          'ढोल-शहनाई के सुर में सुंदर मामेरू लाएगा वावीया परिवार,',
+          'नाचते-गाते आएँगे और सुंदर मामेरू को हर्ष से हनात परिवार वधाएगा।',
+        ],
+        en: [
+          "The dhol beats with a mother's love, the shehnai lifts its tune,",
+          'up on the high terrace the mosaliya have come, re lol...',
+          'Come, let us go and see... come along together, re lol...',
+          'To the dhol and shehnai, the Vaviya family brings the beautiful mameru,',
+          'singing and dancing they will come, and the Hanat family will welcome it with joy.',
+        ],
+      },
+    },
+    {
+      id: 'shobha',
+      title: { gu: 'રૂડું મામેરૂ શોભાવશે', hi: 'सुंदर मामेरू की शोभा बढ़ाएँगे', en: 'The Mameru is Graced By' },
+      lines: {
+        gu: [
+          'ગામ રાપરના અ.સૌ. અવલબેન આંબાભાઈ માંડણભાઈ વાવીયાના',
+          'સુપુત્રો અને પુત્રવધુઓ',
+          'અ.સૌ. કાન્તાબેન ભાણજીભાઈ વાવીયા',
+          'અ.સૌ. મંજુબેન નારણભાઈ વાવીયા',
+          'અ.સૌ. પુરીબેન ભરતભાઈ વાવીયા',
+          'અ.સૌ. હેતલબેન મનજીભાઈ વાવીયા',
+        ],
+        hi: [
+          'गाँव रापर के श्रीमती अवलबेन आंबाभाई मांडणभाई वावीया के',
+          'सुपुत्र एवं पुत्रवधुएँ',
+          'श्रीमती कांताबेन भाणजीभाई वावीया',
+          'श्रीमती मंजुबेन नारणभाई वावीया',
+          'श्रीमती पुरीबेन भरतभाई वावीया',
+          'श्रीमती हेतलबेन मनजीभाई वावीया',
+        ],
+        en: [
+          'The sons and daughters-in-law of',
+          'Smt. Avalben Ambabhai Mandanbhai Vaviya of Rapar',
+          'Kantaben & Bhanjibhai Vaviya',
+          'Manjuben & Naranbhai Vaviya',
+          'Puriben & Bharatbhai Vaviya',
+          'Hetalben & Manjibhai Vaviya',
+        ],
+      },
+    },
+    {
+      id: 'tahuko',
+      title: { gu: 'મીઠો ટહુકો', hi: 'मीठी कूक', en: 'A Sweet Little Call' },
+      lines: {
+        gu: [
+          'ઊડ પંખી આકાશમાં, પત્રિકા લઈ ચાંચમાં,',
+          'પહાડ આવે તો પાર કરજે, મંદિર આવે તો દર્શન કરજે,',
+          'નદી આવે તો સ્નાન કરજે, અમારા સગા સંબંધી મળે તો કહેજે કે',
+          'અમારા ફઈ તથા માસીના લગ્નમાં જલુલ જલુલ પધારશો.',
+        ],
+        hi: [
+          'उड़ पंछी आकाश में, पत्रिका लेकर चोंच में,',
+          'पहाड़ आए तो पार करना, मंदिर आए तो दर्शन करना,',
+          'नदी आए तो स्नान करना, हमारे सगे-संबंधी मिलें तो कहना कि',
+          'हमारी बुआ और मौसी की शादी में जलूल जलूल पधारना।',
+        ],
+        en: [
+          'Fly, little bird, across the sky, with our card held in your beak;',
+          'if a mountain comes, cross over it; if a temple comes, bow to the Lord;',
+          'if a river comes, bathe in it; and if you meet our kin, tell them:',
+          "do, do come to our Fai and Masi's wedding!",
+        ],
+      },
+      signature: { gu: 'ઈવાન, પક્ષ્વી, તક્ષ્વી, મીત, પ્રિન્સ', hi: 'ईवान, पक्ष्वी, तक्ष्वी, मीत, प्रिन्स', en: 'Ivan, Pakshvi, Takshvi, Meet, Prince' },
+    },
+  ],
+
   /** દિવ્ય આશીષ: late elders whose blessings are with the family, as on the card. */
   blessings: [
     { gu: 'સ્વ. ભચીબેન ગણેશાભાઈ દાના હનાત', hi: 'स्व. भचीबेन गणेशाभाई दाना हनात', en: 'Late Bhachiben Ganeshabhai Dana Hanat' },
@@ -499,7 +622,8 @@ export const wedding: WeddingConfig = {
     { gu: 'અ.સૌ. જીગ્નાબેન તથા દિપકભાઈ વેલજીભાઈ હનાત', hi: 'श्रीमती जिग्नाबेन एवं दीपकभाई वेलजीभाई हनात', en: 'Jignaben & Dipakbhai Veljibhai Hanat' },
     { gu: 'અ.સૌ. દિપાલીબેન તથા હિરેન્દ્રભાઈ વેલજીભાઈ હનાત', hi: 'श्रीमती दिपालीबेन एवं हिरेन्द्रभाई वेलजीभाई हनात', en: 'Dipaliben & Hirendrabhai Veljibhai Hanat' },
     { gu: 'અ.સૌ. અનસુયાબેન તથા ઘનશ્યામભાઈ વેલજીભાઈ હનાત', hi: 'श्रीमती अनसूयाबेन एवं घनश्यामभाई वेलजीभाई हनात', en: 'Anasuyaben & Ghanshyambhai Veljibhai Hanat' },
-    { gu: 'શ્રી લખમણભાઈ ભુરાભાઈ હનાત', hi: 'श्री लखमणभाई भुराभाई हनात', en: 'Shri Lakhmanbhai Bhurabhai Hanat' },
+    // Starts the second column on wide screens, so this name sits directly above the next one.
+    { gu: 'શ્રી લખમણભાઈ ભુરાભાઈ હનાત', hi: 'श्री लखमणभाई भुराभाई हनात', en: 'Shri Lakhmanbhai Bhurabhai Hanat', startsColumn: true },
     { gu: 'અ.સૌ. નાનુબેન તથા વેલજીભાઈ ભુરાભાઈ હનાત', hi: 'श्रीमती नानुबेन एवं वेलजीभाई भुराभाई हनात', en: 'Nanuben & Veljibhai Bhurabhai Hanat' },
     { gu: 'અ.સૌ. કાન્તાબેન તથા ભાણજીભાઈ આંબાભાઈ વાવીયા', hi: 'श्रीमती कांताबेन एवं भाणजीभाई आंबाभाई वावीया', en: 'Kantaben & Bhanjibhai Ambabhai Vaviya' },
     { gu: 'અ.સૌ. ગીતાબેન તથા દેવરાજભાઈ પરબતભાઈ ગાંધી', hi: 'श्रीमती गीताबेन एवं देवराजभाई परबतभाई गांधी', en: 'Gitaben & Devrajbhai Parbatbhai Gandhi' },

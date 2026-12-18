@@ -22,7 +22,7 @@ export function FamilyListSection() {
   const long = names.length > PREVIEW;
 
   return (
-    <section id="family" aria-labelledby="family-title" className="wash-a fade-t fade-b section-pad py-16 sm:py-20 md:py-24">
+    <section id="family" aria-labelledby="family-title" className="wash-c fade-t fade-b section-pad py-16 sm:py-20 md:py-24">
       <SectionHeading id="family" title={t.familyList.heading} subtitle={t.familyList.subheading} />
       {!eldest ? (
         <DevMissing what={t.familyList.heading} />
@@ -40,9 +40,10 @@ export function FamilyListSection() {
             {rest.map((n, i) => (
               <li
                 key={`${n.en}-${i}`}
-                className={`break-inside-avoid py-1.5 font-body text-[1.02rem] leading-(--lh-body) text-ink/85 text-balance ${
+                // Set like the eldest's name above: display serif in forest, a step smaller.
+                className={`break-inside-avoid py-1.5 font-display text-[clamp(1.02rem,3.9vw,1.18rem)] leading-(--lh-display) text-forest text-balance ${
                   !all && i + 1 >= PREVIEW ? 'hidden md:block' : ''
-                }`}
+                } ${n.startsColumn ? 'md:[break-before:column]' : ''}`}
               >
                 {L(n)}
               </li>

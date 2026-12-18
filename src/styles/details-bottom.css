@@ -78,6 +78,19 @@
   .ev-tab:focus-visible {
     outline-offset: 6px;
   }
+  /* The arrows beside "Click here" nod downward, slowly, toward the day tabs. */
+  .ev-nudge {
+    animation: ev-nudge 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  @keyframes ev-nudge {
+    0%,
+    100% {
+      transform: translateY(-1px);
+    }
+    50% {
+      transform: translateY(3px);
+    }
+  }
 
   /* The programme: a gold thread runs between the ritual medallions. */
   .ev-thread {

@@ -12,7 +12,7 @@ export function BlessingsSection() {
   if (names.length === 0 && !import.meta.env.DEV) return null;
 
   return (
-    <section id="blessings" aria-labelledby="blessings-title" className="wash-c fade-t fade-b section-pad py-16 sm:py-20 md:py-24">
+    <section id="blessings" aria-labelledby="blessings-title" className="wash-a fade-t fade-b section-pad py-16 sm:py-20 md:py-24">
       <FadeIn className="mb-2 flex justify-center">
         <Diya still className="size-12 opacity-90" />
       </FadeIn>

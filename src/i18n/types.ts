@@ -12,6 +12,7 @@ export type SectionId =
   | 'families'
   | 'events'
   | 'venue'
+  | 'mameru'
   | 'blessings'
   | 'family'
   | 'gallery'
@@ -101,6 +102,8 @@ export interface Dict {
   events: {
     heading: string;
     subheading: string;
+    /** Small hint above the day tabs, between two down arrows. */
+    tapDay: string;
     venue: string;
     addToCalendar: string;
     google: string;
@@ -112,7 +115,6 @@ export interface Dict {
     heading: string;
     subheading: string;
     openInMaps: string;
-    day1Heading: string;
     mapTitle: (place: string) => string;
     loadingMap: string;
     address: string;

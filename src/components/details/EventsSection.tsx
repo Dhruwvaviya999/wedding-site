@@ -1,32 +1,10 @@
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { CalendarPlus, Download, ExternalLink, MapPin } from 'lucide-react';
+import { ArrowDown, ExternalLink, MapPin } from 'lucide-react';
 import { AnimatePresence, m } from 'motion/react';
-import { GoldRule } from '../../assets/svg/botanicals';
 import { mapsLink, venueOf, wedding, type Day } from '../../data/wedding';
 import { useI18n } from '../../i18n';
-import { siteRoot } from '../../lib/asset';
-import { downloadIcs, googleCalendarUrl, type CalendarEvent } from '../../lib/calendar';
 import { EventCard, EventMedal } from '../EventCard';
 import { FadeIn, SectionHeading } from './common';
-
-function useCalendarEvent() {
-  const { t, L, time, timeRange, coupleShort } = useI18n();
-  return (day: Day): CalendarEvent => {
-    const venue = venueOf(day);
-    const program = day.events
-      .map((e) => `${e.endTime ? timeRange(e.time, e.endTime) : time(e.time)} · ${L(e.name)}`)
-      .join('\n');
-    return {
-      uid: `${day.id}-${day.date}@pooja-weds-mayur`,
-      title: t.events.calendarTitle(coupleShort(), L(day.title)),
-      details: `${t.events.calendarDetails}:\n${program}\n\n${L(venue.name)}\n${L(venue.address)}\n\n${siteRoot(wedding.siteUrl)}`,
-      // English address: map apps find it more reliably.
-      location: `${venue.name.en}, ${venue.address.en}`,
-      start: day.calendar.start,
-      end: day.calendar.end,
-    };
-  };
-}
 
 /** Splits "YYYY-MM-DD" into the pieces a day tab shows: "2 February" and the weekday. */
 function useDateParts() {
@@ -54,8 +32,6 @@ const THREAD = 'left-[calc(1.25rem-0.5px)] top-[calc(2.5rem+6px)] bottom-1.5 md:
 function DayPanel({ day }: { day: Day }) {
   const { t, L, time, timeRange } = useI18n();
   const venue = venueOf(day);
-  const toCal = useCalendarEvent();
-  const cal = toCal(day);
 
   return (
     <div>
@@ -99,24 +75,6 @@ function DayPanel({ day }: { day: Day }) {
           );
         })}
       </ol>
-
-      <div className="mt-14 flex flex-col items-center text-center sm:mt-16">
-        <GoldRule />
-        <p className="q-label caps-spaced mt-6 inline-flex items-center gap-2 text-forest/75">
-          <CalendarPlus aria-hidden="true" className="size-4 text-gold-deep" />
-          {t.events.addToCalendar}
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-x-6 sm:gap-x-5">
-          <a href={googleCalendarUrl(cal)} target="_blank" rel="noopener noreferrer" className="q-link">
-            {t.events.google}
-          </a>
-          <span aria-hidden="true" className="q-sep hidden sm:inline-block" />
-          <button type="button" onClick={() => downloadIcs(cal, `pooja-mayur-${day.id}.ics`)} className="q-link">
-            <Download aria-hidden="true" />
-            {t.events.ics}
-          </button>
-        </div>
-      </div>
     </div>
   );
 }
@@ -180,6 +138,16 @@ export function EventsSection() {
                   onClick={() => setActive(i)}
                   className="ev-tab group relative flex min-w-0 flex-1 flex-col items-center px-2 pb-6 pt-1 text-center"
                 >
+                  {/* "Click here" with one nodding arrow above each day: the same quiet link style as the date stubs */}
+                  <span
+                    aria-hidden="true"
+                    className={`mb-1.5 inline-flex items-center gap-1 font-ui text-[12px] caps-spaced transition-colors ${
+                      selected ? 'text-rosewine/80' : 'text-rosewine/60 group-hover:text-rosewine/80'
+                    }`}
+                  >
+                    {t.events.tapDay}
+                    <ArrowDown className="ev-nudge size-3.5 text-gold-deep" />
+                  </span>
                   <span className={`q-label caps-spaced block ${selected ? '' : 'text-ink/60'}`}>{t.common.dayN(num(i + 1))}</span>
                   <span
                     className={`mt-0.5 block font-display text-[clamp(1.15rem,4.4vw,1.4rem)] leading-(--lh-display) ${

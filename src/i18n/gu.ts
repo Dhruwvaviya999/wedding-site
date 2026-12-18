@@ -44,6 +44,7 @@ export const gu: Dict = {
       families: 'બે પરિવાર',
       events: 'મધુર અવસરો',
       venue: 'લગ્ન સ્થળ',
+      mameru: 'મામેરૂ',
       blessings: 'દિવ્ય આશીષ',
       family: 'આગમનના અભિલાષી',
       gallery: 'યાદગાર પળો',
@@ -84,6 +85,7 @@ export const gu: Dict = {
   events: {
     heading: 'લગ્નોત્સવ ના મધુર અવસરો',
     subheading: 'બે દિવસ, અનેક મંગલ પળો',
+    tapDay: 'અહીં ક્લિક કરો',
     venue: 'સ્થળ',
     addToCalendar: 'કેલેન્ડરમાં ઉમેરો',
     google: 'Google Calendar',
@@ -95,7 +97,6 @@ export const gu: Dict = {
     heading: 'શુભ લગ્ન સ્થળ',
     subheading: 'આપના પધારવાની રાહ જોઈએ છીએ',
     openInMaps: 'Google Maps માં ખોલો',
-    day1Heading: 'મંગળવારના પ્રસંગોનું સ્થળ',
     mapTitle: (place) => `${place}નો નકશો`,
     loadingMap: 'નકશો લોડ થઈ રહ્યો છે…',
     address: 'સરનામું',
@@ -123,7 +124,7 @@ export const gu: Dict = {
   },
   footer: {
     closing: 'આપની હાજરી જ અમારો સૌથી મોટો આશીર્વાદ છે.',
-    awaiting: (family) => `આપના આગમનની રાહમાં, ${family} પરિવાર`,
+    awaiting: () => ``,
     share: 'આમંત્રણ શેર કરો',
     shareText: (couple, date, place) => `જય શ્રી કૃષ્ણ 🙏 ${couple}ના શુભ લગ્નનું આમંત્રણ: ${date}, ${place}. વિગતો અહીં જુઓ:`,
     copied: 'લિંક કોપી થઈ ગઈ',

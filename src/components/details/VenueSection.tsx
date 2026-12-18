@@ -1,5 +1,4 @@
 import { ExternalLink, MapPin, Navigation } from 'lucide-react';
-import { GoldRule } from '../../assets/svg/botanicals';
 import { mapsLink, wedding, type Venue } from '../../data/wedding';
 import { useI18n } from '../../i18n';
 import { MapEmbed } from '../MapEmbed';
@@ -16,7 +15,7 @@ function VenueBlock({ venue, kicker, when, primary = false }: { venue: Venue; ki
   return (
     <div className="text-center">
       <p className="q-label caps-spaced">{kicker}</p>
-      {when && <p className="font-body text-[0.95rem] leading-(--lh-body) text-forest/75">{when}</p>}
+      {when && <p className="font-body text-[0.95rem] leading-(--lh-body) text-forest/75 text-balance">{when}</p>}
       <h3
         className={`mt-3 font-display leading-(--lh-display) text-forest text-balance ${
           primary ? 'text-[clamp(1.6rem,5.6vw,2.25rem)]' : 'text-[clamp(1.3rem,4.6vw,1.6rem)]'
@@ -41,12 +40,10 @@ function VenueBlock({ venue, kicker, when, primary = false }: { venue: Venue; ki
   );
 }
 
-/** "શુભ લગ્ન સ્થળ": the hall beside its map, then the family home for the first day. */
+/** "શુભ લગ્ન સ્થળ": the hall beside its map. */
 export function VenueSection() {
   const { t, L, num, date } = useI18n();
   const hall = wedding.venues.hall;
-  const home = wedding.venues.residence;
-  const day1 = wedding.days.find((d) => d.venue === 'residence');
   const day2 = wedding.days.find((d) => d.venue === 'hall');
 
   return (
@@ -59,20 +56,14 @@ export function VenueSection() {
             primary
             venue={hall}
             kicker={day2 ? `${t.common.dayN(num(wedding.days.indexOf(day2) + 1))} · ${L(day2.title)}` : L(hall.label)}
-            when={day2 ? date(day2.date, 'card') : undefined}
+            // Both days are at the hall: "મંગળવાર ૦૨-૦૨-૨૦૨૭ · બુધવાર ૦૩-૦૨-૨૦૨૭".
+            when={wedding.days.map((d) => date(d.date, 'card')).join(' · ')}
           />
         </FadeIn>
         <FadeIn delay={0.1}>
           <MapEmbed venue={hall} className="mx-auto aspect-[4/3] w-full max-w-[36rem] sm:aspect-[16/10] lg:aspect-[5/4] lg:max-w-none" />
         </FadeIn>
       </div>
-
-      {day1 && (
-        <FadeIn className="mx-auto mt-14 max-w-[42rem] sm:mt-20">
-          <GoldRule className="mb-8" />
-          <VenueBlock venue={home} kicker={`${t.venue.day1Heading} · ${date(day1.date, 'short')}`} />
-        </FadeIn>
-      )}
     </section>
   );
 }

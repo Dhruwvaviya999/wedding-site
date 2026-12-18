@@ -11,8 +11,15 @@ interface MusicValue {
   /** null while checking that the file exists. */
   available: boolean | null;
   playing: boolean;
-  /** Call from the "Open invitation" tap. Respects a saved "muted" choice. */
+  /**
+   * Call from the "Open invitation" tap. Unlocks audio inside the gesture but stays silent
+   * (gain 0) until the details page calls `enter()`; nothing is heard on the landing route.
+   */
   start: () => void;
+  /** The details page is on screen: fade the music in (if the guest has not muted it). */
+  enter: () => void;
+  /** The details page is leaving: fade out and stop. The choice to play is kept for a return. */
+  leave: () => void;
   /** The music button. */
   toggle: () => void;
 }
@@ -32,6 +39,8 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   const rafRef = useRef(0);
   const timerRef = useRef(0);
   const wantPlayingRef = useRef(false);
+  /** True while the details page is mounted: the only route where music is audible. */
+  const onPageRef = useRef(false);
 
   // Check once that the track exists (a missing file must not break anything).
   useEffect(() => {
@@ -111,13 +120,18 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     void ctxRef.current?.resume().catch(() => undefined);
     if (!gainRef.current && a.paused) a.volume = 0;
     const p = a.play();
+    // Only audible on the details page; elsewhere the track runs silently (gain 0) so that
+    // the one tap on the landing has unlocked audio for mobile browsers.
+    const fadeIn = () => {
+      if (onPageRef.current) fadeTo(TARGET_VOLUME, FADE_IN_MS);
+    };
     if (p) {
-      p.then(() => fadeTo(TARGET_VOLUME, FADE_IN_MS)).catch(() => {
+      p.then(fadeIn).catch(() => {
         wantPlayingRef.current = false;
         setPlaying(false);
       });
     } else {
-      fadeTo(TARGET_VOLUME, FADE_IN_MS);
+      fadeIn();
     }
   }, [available, ensureAudio, fadeTo]);
 
@@ -134,6 +148,21 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     play();
   }, [play]);
 
+  const enter = useCallback(() => {
+    onPageRef.current = true;
+    // Default is on: play unless the guest pressed mute. A direct visit to /details has had
+    // no tap yet, so the browser may refuse; that is caught inside play().
+    if (wantPlayingRef.current || !audioRef.current) play();
+  }, [play]);
+
+  const leave = useCallback(() => {
+    onPageRef.current = false;
+    const a = audioRef.current;
+    if (!a || a.paused) return;
+    // Stop the sound but keep wantPlayingRef: coming back to /details resumes it.
+    fadeTo(0, FADE_OUT_MS, () => a.pause());
+  }, [fadeTo]);
+
   const toggle = useCallback(() => {
     if (wantPlayingRef.current) pause();
     else play();
@@ -145,7 +174,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     const onVisibility = () => {
       const a = audioRef.current;
       if (!a || document.hidden) return;
-      if (wantPlayingRef.current && a.paused) {
+      if (onPageRef.current && wantPlayingRef.current && a.paused) {
         void ctxRef.current?.resume().catch(() => undefined);
         void a.play().catch(() => undefined);
       }
@@ -164,7 +193,10 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const value = useMemo(() => ({ available, playing, start, toggle }), [available, playing, start, toggle]);
+  const value = useMemo(
+    () => ({ available, playing, start, enter, leave, toggle }),
+    [available, playing, start, enter, leave, toggle],
+  );
   return <MusicContext.Provider value={value}>{children}</MusicContext.Provider>;
 }
 

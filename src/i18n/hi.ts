@@ -44,6 +44,7 @@ export const hi: Dict = {
       families: 'दो परिवार',
       events: 'मधुर अवसर',
       venue: 'विवाह स्थल',
+      mameru: 'मामेरू',
       blessings: 'दिव्य आशीष',
       family: 'आगमन के अभिलाषी',
       gallery: 'यादगार पल',
@@ -84,6 +85,7 @@ export const hi: Dict = {
   events: {
     heading: 'विवाह उत्सव के मधुर अवसर',
     subheading: 'दो दिन, अनेक मंगल पल',
+    tapDay: 'यहाँ क्लिक करें',
     venue: 'स्थल',
     addToCalendar: 'कैलेंडर में जोड़ें',
     google: 'Google Calendar',
@@ -95,7 +97,6 @@ export const hi: Dict = {
     heading: 'शुभ विवाह स्थल',
     subheading: 'आपके पधारने की प्रतीक्षा है',
     openInMaps: 'Google Maps में खोलें',
-    day1Heading: 'मंगलवार के कार्यक्रमों का स्थल',
     mapTitle: (place) => `${place} का नक्शा`,
     loadingMap: 'नक्शा लोड हो रहा है…',
     address: 'पता',

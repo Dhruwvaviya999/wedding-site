@@ -47,6 +47,7 @@ export function Footer() {
       <p className="mt-8 px-6 font-body text-[0.9rem] leading-(--lh-body) text-ink/55">
         {coupleText()} · {date(wedding.weddingDate, 'short')}
       </p>
+      <p className="mt-1 px-6 font-body text-[0.8rem] leading-(--lh-body) text-ink/55">{t.footer.madeBy}</p>
     </footer>
   );
 }

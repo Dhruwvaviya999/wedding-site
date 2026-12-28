@@ -125,6 +125,7 @@ export const hi: Dict = {
     closing: 'आपकी उपस्थिति ही हमारे लिए सबसे बड़ा आशीर्वाद है।',
     awaiting: (family) => `आपकी प्रतीक्षा में, ${family} परिवार`,
     backToCard: 'कंकोत्री पर वापस',
+    madeBy: 'ध्रुव ने ♥\uFE0E से बनाया',
   },
   music: {
     play: 'संगीत चालू करें',

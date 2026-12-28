@@ -145,6 +145,8 @@ export interface Dict {
     awaiting: (family: string) => string;
     /** Footer link back to the opening card ("/"). */
     backToCard: string;
+    /** Maker's credit, the last line of the footer. */
+    madeBy: string;
   };
   music: {
     play: string;

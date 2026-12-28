@@ -118,6 +118,7 @@ export const en: Dict = {
     closing: 'Your presence is the greatest blessing we could ask for.',
     awaiting: (family) => `Awaiting you, the ${family} family`,
     backToCard: 'Back to the card',
+    madeBy: 'Made with ♥\uFE0E by Dhruw',
   },
   music: {
     play: 'Play music',

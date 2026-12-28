@@ -125,6 +125,7 @@ export const gu: Dict = {
     closing: 'આપની હાજરી જ અમારો સૌથી મોટો આશીર્વાદ છે.',
     awaiting: () => ``,
     backToCard: 'કંકોતરી પર પાછા',
+    madeBy: 'ધ્રુવે ♥\uFE0E થી બનાવ્યું',
   },
   music: {
     play: 'સંગીત ચાલુ કરો',

@@ -24,6 +24,8 @@ const WIDE_QUERY = '(min-width: 768px)';
 const OPEN_MS = 1300;
 /** When the veil takes the mark over from the card's inside: the doors are most of the way open. */
 const HANDOFF_MS = 950;
+/** The veil rests this much longer on the way in, so its credit line can be read. */
+const LINGER_MS = 700;
 
 function useWide(): boolean {
   const [wide, setWide] = useState(() => window.matchMedia(WIDE_QUERY).matches);
@@ -194,7 +196,7 @@ export function Landing() {
     timer.current = window.setTimeout(() => {
       const rect = markRef.current?.getBoundingClientRect();
       setHanded(true);
-      go('/details', rect && rect.width ? { markFrom: rect } : undefined);
+      go('/details', { markFrom: rect && rect.width ? rect : undefined, linger: LINGER_MS });
     }, HANDOFF_MS);
   }, [opening, music, go, reduce]);
 

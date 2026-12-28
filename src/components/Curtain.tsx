@@ -26,6 +26,8 @@ export type GoOptions = {
    * over from there instead of fading its own in: hide the page's copy in the same update.
    */
   markFrom?: DOMRect;
+  /** Extra time (ms) the full veil stays up before the page changes, so its credit line can be read. */
+  linger?: number;
 };
 
 const TransitionContext = createContext<(to: string, options?: GoOptions) => void>(() => undefined);
@@ -92,7 +94,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
           later(check, 50);
         };
         later(check, HOLD_MS);
-      }, COVER_MS);
+      }, COVER_MS + (options?.linger ?? 0));
     },
     [navigate, reduce],
   );
@@ -149,6 +151,7 @@ export function VeilMark({ className = '' }: { className?: string }) {
 }
 
 function Veil({ phase, target, markFrom }: { phase: Phase; target: DOMRect | null; markFrom: DOMRect | null }) {
+  const { t } = useI18n();
   const markRef = useRef<HTMLDivElement>(null);
   const flying = phase === 'reveal' && target !== null;
   const handoff = phase === 'cover' && markFrom !== null;
@@ -199,7 +202,12 @@ function Veil({ phase, target, markFrom }: { phase: Phase; target: DOMRect | nul
       className="veil no-print pointer-events-none fixed inset-0 z-[60] grid place-items-center"
       style={{ '--veil-in': `${COVER_MS}ms`, '--veil-out': `${REVEAL_MS}ms` } as CSSProperties}
     >
-      <div className="veil-bg wash-a absolute inset-0" />
+      <div className="veil-bg wash-a absolute inset-0">
+        {/* The maker's credit fades in and out with the paper. */}
+        <p className="absolute inset-x-0 bottom-[calc(2rem+var(--safe-b))] px-6 text-center font-body text-[0.925rem] leading-(--lh-body) text-forest/85">
+          {t.footer.madeBy}
+        </p>
+      </div>
       <div ref={markRef} className="veil-mark relative">
         <VeilMark />
       </div>
